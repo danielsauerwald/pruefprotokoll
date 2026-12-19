@@ -66,23 +66,13 @@ function ItemRowInner(props: Props) {
 
   return (
     <div
-      className={`item-grid border-b border-slate-200 px-2 py-2.5 md:px-3 ${
+      className={`item-grid item-card px-3 py-3 md:px-3 md:py-2.5 ${
         d.unrecognized ? "bg-orange-50/40" : "bg-white"
       } ${item.confidence === "low" ? "border-l-4 border-l-orange-300" : ""}`}
       data-item={item.id}
     >
-      <div className="ga-pos flex items-start pt-2 font-mono text-sm font-bold text-slate-700 md:justify-center">
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 md:bg-transparent md:p-0">{pos}</span>
-      </div>
-
-      <div className="ga-view">
-        <input
-          aria-label={`Ansicht Pos. ${pos}`}
-          className="input text-sm"
-          value={item.view}
-          placeholder="Ansicht"
-          onChange={(e) => props.onPatch(item.id, { view: e.target.value })}
-        />
+      <div className="ga-pos flex items-center font-mono text-sm font-bold text-slate-700 md:items-start md:justify-center md:pt-2">
+        <span className="rounded-md bg-slate-800 px-2.5 py-1 text-white md:bg-transparent md:p-0 md:text-slate-700">Pos. {pos}</span>
       </div>
 
       <div className="ga-feat min-w-0">

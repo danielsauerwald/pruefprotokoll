@@ -218,10 +218,9 @@ export function ProtocolView({ protocol, dispatch, instruments, drawingUrl, onAd
         </div>
 
         {tab === "items" ? (
-          <section className="overflow-hidden border-x border-b border-slate-300 bg-white sm:rounded-b-xl">
+          <section className="overflow-hidden border-x border-b border-slate-300 bg-slate-200 sm:rounded-b-xl md:bg-white">
             <div className="item-grid hidden border-b border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold tracking-wide text-slate-500 uppercase md:grid">
               <div className="ga-pos text-center">Pos</div>
-              <div className="ga-view">Ansicht</div>
               <div className="ga-feat">Art · Merkmal / Nennmaß · Toleranz</div>
               <div className="ga-inst">Messmittel</div>
               <div className="ga-val">Istwert</div>

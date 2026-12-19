@@ -96,7 +96,7 @@
   gap: 0.5rem;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "pos view act"
+    "pos pos act"
     "feat feat feat"
     "inst inst inst"
     "val val val";
@@ -104,18 +104,33 @@
 @media (min-width: 768px) {
   .item-grid {
     gap: 0.625rem;
-    grid-template-columns: 2.25rem 7rem minmax(0, 1fr) 14rem 8.5rem 4.75rem;
-    grid-template-areas: "pos view feat inst val act";
+    grid-template-columns: 3rem minmax(0, 1fr) 14rem 8.5rem 4.75rem;
+    grid-template-areas: "pos feat inst val act";
     align-items: start;
   }
 }
 @media (min-width: 1280px) {
   .item-grid {
-    grid-template-columns: 2.5rem 8rem minmax(0, 1fr) 17rem 9.5rem 4.75rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 17rem 9.5rem 4.75rem;
   }
 }
 .ga-pos { grid-area: pos; }
-.ga-view { grid-area: view; }
+/* Handy: jedes Merkmal als eigene Karte mit Abstand; ab Tablet Tabellenzeile */
+.item-card {
+  margin: 0.75rem 0.5rem;
+  border: 2px solid #94a3b8;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+@media (min-width: 768px) {
+  .item-card {
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
 .ga-feat { grid-area: feat; }
 .ga-inst { grid-area: inst; }
 .ga-val { grid-area: val; }
