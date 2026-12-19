@@ -50,7 +50,22 @@ export function ProtocolView({
     attachDrawing: false,
     includeActuals: true,
     showThumbnail: false,
+    compact: false,
+    scale: 1,
+    fit: false,
   });
+  const [fitResult, setFitResult] = useState({ scale: 1, ok: true });
+  const onFit = useCallback(
+    (scale: number, ok: boolean) =>
+      setFitResult((r) =>
+        r.scale === scale && r.ok === ok ? r : { scale, ok },
+      ),
+    [],
+  );
+  // Wirksame Optionen: „Auf 1 Seite anpassen“ schaltet kompakt ein und wählt die Verkleinerung selbst
+  const effOptions: PrintOptions = printOptions.fit
+    ? { ...printOptions, compact: true, scale: fitResult.scale }
+    : printOptions;
 
   // PDF-Code im Hintergrund vorladen, damit „Als PDF teilen“ auch ohne Netz sofort geht
   useEffect(() => {
@@ -68,7 +83,7 @@ export function ProtocolView({
       const blob = await buildPdf(
         protocol,
         instruments,
-        printOptions,
+        printOptions.fit ? { ...printOptions, compact: true } : printOptions,
         drawingUrl,
       );
       const result = await sharePdf(
@@ -406,7 +421,7 @@ export function ProtocolView({
       <PrintProtocol
         protocol={protocol}
         instruments={instruments}
-        options={printOptions}
+        options={effOptions}
         drawingUrl={drawingUrl}
       />
 
@@ -479,6 +494,63 @@ export function ProtocolView({
               Bereits eingetragene Istwerte mitdrucken (sonst leere Felder zum
               Ausfüllen)
             </label>
+            <div className="space-y-2 rounded-lg border border-slate-300 p-2.5">
+              <div className="label">Platz sparen</div>
+              <button
+                type="button"
+                className={`chip min-h-10 px-4 ${printOptions.fit ? "chip-active" : ""}`}
+                onClick={() => setPrintOptions((p) => ({ ...p, fit: !p.fit }))}
+              >
+                {printOptions.fit ? "✓ " : ""}Auf 1 Seite anpassen (automatisch)
+              </button>
+              {printOptions.fit && fitResult.ok && fitResult.scale < 0.65 && (
+                <p className="text-orange-700">
+                  Schrift wird sehr klein. Besser auf zwei Seiten drucken oder
+                  Zeilen ausblenden.
+                </p>
+              )}
+              {printOptions.fit && !fitResult.ok && (
+                <p className="text-orange-700">
+                  Passt auch stark verkleinert nicht auf eine Seite. Querformat
+                  wählen oder Zeilen ausblenden.
+                </p>
+              )}
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5"
+                  checked={!!effOptions.compact}
+                  disabled={printOptions.fit}
+                  onChange={(e) =>
+                    setPrintOptions((p) => ({
+                      ...p,
+                      compact: e.target.checked,
+                    }))
+                  }
+                />
+                Texte kürzen und Zeilen enger (Messmittel, Notizen)
+              </label>
+              <label className="block">
+                Verkleinern:{" "}
+                <b>{Math.round((effOptions.scale ?? 1) * 100)} %</b>
+                {printOptions.fit && " (automatisch)"}
+                <input
+                  type="range"
+                  min={55}
+                  max={100}
+                  step={5}
+                  className="mt-1 block w-full"
+                  disabled={printOptions.fit}
+                  value={Math.round((effOptions.scale ?? 1) * 100)}
+                  onChange={(e) =>
+                    setPrintOptions((p) => ({
+                      ...p,
+                      scale: Number(e.target.value) / 100,
+                    }))
+                  }
+                />
+              </label>
+            </div>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -527,8 +599,9 @@ export function ProtocolView({
               <PrintPreview
                 protocol={protocol}
                 instruments={instruments}
-                options={printOptions}
+                options={effOptions}
                 drawingUrl={drawingUrl}
+                onFit={onFit}
               />
             )}
           </div>
