@@ -6,7 +6,7 @@ import type { Instrument } from "./types";
  * Eigene Messmittel legt der Prüfer in der App an (localStorage).
  */
 export const STANDARD_INSTRUMENTS: Instrument[] = [
-  { id: "messschieber", name: "Messschieber (Schieblehre)", group: "Längenmessung" },
+  { id: "messschieber", name: "Messschieber", group: "Längenmessung" },
   { id: "tiefenmessschieber", name: "Tiefenmessschieber", group: "Längenmessung" },
   { id: "buegelmessschraube", name: "Bügelmessschraube außen", group: "Längenmessung" },
   { id: "tiefenmessschraube", name: "Tiefenmessschraube", group: "Längenmessung" },
