@@ -64,6 +64,7 @@ export function App() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const sampleRef = useRef(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<InspectionProtocol[]>([]);
   const [addInstrumentFor, setAddInstrumentFor] = useState<string | null>(null);
@@ -167,6 +168,12 @@ export function App() {
   };
 
   const onAnalyze = (canvas: HTMLCanvasElement) => {
+    if (provider === "demo" && !sampleRef.current) {
+      // Eigenes Foto ohne Schlüssel: keine erfundenen Beispieldaten anzeigen
+      setSettingsOpen(true);
+      showToast({ message: "Für die Auswertung zuerst den Gemini-API-Schlüssel eintragen – oder „Ohne Foto anlegen“ wählen.", tone: "error" });
+      return;
+    }
     const previewUrl = thumbnailDataUrl(canvas, 360, 0.5); // klein halten: nur Verlauf/Kopf, spart Speicher
     setProcessed({ canvas, previewUrl });
     setDrawingUrl(thumbnailDataUrl(canvas, 2200, 0.85));
@@ -281,8 +288,14 @@ export function App() {
             busy={busy}
             providerLabel={PROVIDER_LABELS[provider]}
             isDemo={provider === "demo"}
-            onFile={(f) => openImage(() => loadImageFile(f))}
-            onDemo={() => openImage(() => loadImageUrl(DEMO_IMAGE_URL))}
+            onFile={(f) => {
+              sampleRef.current = false;
+              openImage(() => loadImageFile(f));
+            }}
+            onDemo={() => {
+              sampleRef.current = true;
+              openImage(() => loadImageUrl(DEMO_IMAGE_URL));
+            }}
             onManual={startManual}
           />
         )}

@@ -111,7 +111,7 @@ export function CaptureStep({ onFile, onDemo, onManual, busy, providerLabel, isD
           <div className="font-semibold">Auswertung: {providerLabel}</div>
           {isDemo && (
             <div className="text-slate-600">
-              Ohne API-Schlüssel liefert die App Beispieldaten. Schlüssel unter <b>Einstellungen</b> eintragen.
+              Für die Auswertung eigener Fotos den Gemini-Schlüssel unter <b>Einstellungen</b> eintragen. Die Musterzeichnung dient nur zum Ausprobieren.
             </div>
           )}
         </div>
