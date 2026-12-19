@@ -57,6 +57,7 @@ export function PrintProtocol({ protocol, instruments, options, drawingUrl }: Pr
     ["Allgemeintoleranzen", h.generalTolerances],
     ["Weitere Angaben", h.standards],
     ["Auftrag / Artikel", h.orderNumber],
+    ["Zusätzl. Zeichn.-Nr. (intern)", h.internalNumber ?? ""],
     ["Prüfmenge", h.quantity],
     ["Prüfer", h.inspector],
     ["Prüfdatum", h.inspectionDate ? new Date(h.inspectionDate).toLocaleDateString("de-DE") : ""],

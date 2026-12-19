@@ -34,6 +34,7 @@ SCHRIFTFELD (title_block)
 - general_tolerances: Allgemeintoleranzen, z. B. „DIN ISO 2768-mK“.
 - standards: weitere Angaben wie „ISO 8015“, Oberflächenbehandlung, Kantenzustand (ISO 13715), Wärmebehandlung – mit „; “ getrennt.
 - order_number: Artikel- oder Auftragsnummer, auch handschriftlich oder gestempelt außerhalb des Schriftfelds.
+- internal_number: betriebsinterne Nummer, meist als Stempel oder handschriftlich „Nagel“ gefolgt von einer Nummer. Nur die Nummer übernehmen (ohne das Wort „Nagel“). Steht kein solcher Vermerk auf der Zeichnung → "".
 - Feld auf der Zeichnung nicht vorhanden → "". Vorhanden, aber unleserlich → "${NICHT_ERKANNT}".
 
 MERKMALE (features)
@@ -111,6 +112,7 @@ const TITLE_FIELDS = [
   "general_tolerances",
   "standards",
   "order_number",
+  "internal_number",
 ] as const;
 
 const FEATURE_FIELDS = [

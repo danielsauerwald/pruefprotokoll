@@ -226,12 +226,29 @@ export function ProtocolView({ protocol, dispatch, instruments, drawingUrl, onAd
               <div className="ga-val">Istwert</div>
               <div className="ga-act" />
             </div>
-            {visible.length === 0 ? (
+            {visible.length === 0 && !protocol.items.some((i) => i.removed?.reason === "manual") ? (
               <div className="p-8 text-center text-sm text-slate-500">
                 Keine Prüfmerkmale. Mit „＋ Maß hinzufügen“ eine Zeile anlegen.
               </div>
             ) : (
-              visible.map((item) => {
+              protocol.items.map((item) => {
+                if (item.removed?.reason === "manual" && !onlyUnrecognized) {
+                  // Gelöscht: als schmale Zeile eingeklappt, nicht im Ausdruck, per Klick wiederherstellbar
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => dispatch({ type: "restoreItem", id: item.id })}
+                      className="mx-2 my-2 flex w-[calc(100%-1rem)] items-center justify-between gap-2 rounded-lg border-2 border-dashed border-slate-400 bg-slate-100 px-3 py-2 text-left text-sm text-slate-600 hover:bg-white md:mx-0 md:my-0 md:w-full md:rounded-none md:border-0 md:border-b md:border-dashed"
+                    >
+                      <span className="min-w-0 truncate line-through">
+                        Gelöscht: {item.feature || "leer"}
+                      </span>
+                      <span className="shrink-0 rounded-md bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-xs">↺ Wiederherstellen</span>
+                    </button>
+                  );
+                }
+                if (!visible.includes(item)) return null;
                 const pos = positions.get(item.id)!;
                 return (
                   <ItemRow

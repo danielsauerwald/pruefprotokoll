@@ -42,6 +42,7 @@ export function toCsv(p: InspectionProtocol, instruments: Instrument[]): string 
     ["Werkstoff", h.material],
     ["Allgemeintoleranzen", h.generalTolerances],
     ["Auftrag/Artikel", h.orderNumber],
+    ["Zusätzliche Zeichnungs-Nr. (intern)", h.internalNumber ?? ""],
     ["Prüfer", h.inspector, "Prüfdatum", h.inspectionDate],
     [],
     ["Pos", "Ansicht", "Art", "Merkmal", "Toleranz", "Min", "Max", "Herkunft", "Messmittel", "Istwert", "Bewertung", "Bemerkung"],

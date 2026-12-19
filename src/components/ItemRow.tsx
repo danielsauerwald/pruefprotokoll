@@ -200,7 +200,7 @@ function ItemRowInner(props: Props) {
         </div>
         <button
           type="button"
-          className="btn btn-danger min-h-10 px-2.5"
+          className="btn btn-danger min-h-10 w-20 px-2.5"
           onClick={() => props.onDelete(item.id)}
           aria-label={`Pos. ${pos} löschen`}
           title="Löschen (kann wiederhergestellt werden)"

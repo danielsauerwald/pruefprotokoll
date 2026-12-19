@@ -20,6 +20,7 @@ const FIELDS: { key: keyof ProtocolHeader; label: string; wide?: boolean; type?:
   { key: "generalTolerances", label: "Allgemeintoleranzen", placeholder: "z. B. ISO 2768-mK" },
   { key: "standards", label: "Weitere Angaben", wide: true, placeholder: "z. B. ISO 8015; Oberfläche …" },
   { key: "orderNumber", label: "Auftrag / Artikel-Nr." },
+  { key: "internalNumber", label: "Zusätzl. Zeichnungs-Nr. (intern, „Nagel“)", placeholder: "Nummer hinter „Nagel“" },
   { key: "quantity", label: "Prüfmenge", placeholder: "z. B. 5 Stk." },
   { key: "inspector", label: "Prüfer" },
   { key: "inspectionDate", label: "Prüfdatum", type: "date" },

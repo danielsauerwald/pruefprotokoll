@@ -104,14 +104,14 @@
 @media (min-width: 768px) {
   .item-grid {
     gap: 0.625rem;
-    grid-template-columns: 3rem minmax(0, 1fr) 14rem 8.5rem 4.75rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 14rem 8.5rem 7.5rem;
     grid-template-areas: "pos feat inst val act";
     align-items: start;
   }
 }
 @media (min-width: 1280px) {
   .item-grid {
-    grid-template-columns: 3rem minmax(0, 1fr) 17rem 9.5rem 4.75rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 17rem 9.5rem 7.5rem;
   }
 }
 .ga-pos { grid-area: pos; }

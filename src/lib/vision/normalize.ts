@@ -53,6 +53,7 @@ export function normalizeVisionResponse(raw: unknown, provider: string, model?: 
     generalTolerances: str(tb.general_tolerances),
     standards: str(tb.standards, 400),
     orderNumber: str(tb.order_number),
+    internalNumber: str(tb.internal_number),
   };
 
   const features: VisionFeature[] = [];

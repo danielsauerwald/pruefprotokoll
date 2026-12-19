@@ -34,6 +34,7 @@ export function emptyHeader(inspector = ""): ProtocolHeader {
     generalTolerances: "",
     standards: "",
     orderNumber: "",
+    internalNumber: "",
     inspector,
     inspectionDate: todayIso(),
     quantity: "",

@@ -158,6 +158,8 @@ export interface ProtocolHeader {
   standards: string;
   /** Auftrag / Artikel- / Sachnummer. */
   orderNumber: string;
+  /** Betriebsinterne Nummer (meist Stempel „Nagel 123456“) – zusätzliche Zeichnungsnummer. */
+  internalNumber?: string;
   inspector: string;
   inspectionDate: string;
   quantity: string;

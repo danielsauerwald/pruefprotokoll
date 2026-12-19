@@ -114,6 +114,7 @@ export async function buildPdf(
     ["Allg.-Toleranzen", h.generalTolerances],
     ["Weitere Angaben", h.standards],
     ["Auftrag / Artikel", h.orderNumber],
+    ["Zusätzl. Nr. (intern)", h.internalNumber ?? ""],
     ["Prüfmenge", h.quantity],
     ["Prüfer", h.inspector],
     ["Prüfdatum", h.inspectionDate ? new Date(h.inspectionDate).toLocaleDateString("de-DE") : ""],

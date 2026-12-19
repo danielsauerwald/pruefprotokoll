@@ -41,6 +41,7 @@ export const DEMO_RESULT: VisionResult = {
     generalTolerances: "ISO 2768-mK",
     standards: "ISO 8015; Kanten ISO 13715 -0,3",
     orderNumber: "",
+    internalNumber: "",
   },
   features: [
     f("Schnitt A-A", "Ø 18", "d11 (-0,050/-0,160)", "outer_diameter"),
