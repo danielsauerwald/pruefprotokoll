@@ -15,10 +15,10 @@ export const STANDARD_INSTRUMENTS: Instrument[] = [
   { id: "grenzrachenlehre", name: "Grenzrachenlehre", group: "Längenmessung" },
 
   { id: "innenmessschraube", name: "Innenmessschraube", group: "Bohrung/Innen" },
-  { id: "innen_2punkt", name: "2-Punkt-Innenmessgerät (Feinzeiger)", group: "Bohrung/Innen" },
+  { id: "innen_2punkt", name: "2-Punkt-Innenmessgerät", group: "Bohrung/Innen" },
   { id: "innen_3punkt", name: "3-Punkt-Innenmessgerät", group: "Bohrung/Innen" },
   { id: "innenmessuhr", name: "Innenmessuhr", group: "Bohrung/Innen" },
-  { id: "grenzlehrdorn", name: "Lehrdorn (Grenzlehrdorn)", group: "Bohrung/Innen" },
+  { id: "grenzlehrdorn", name: "Lehrdorn", group: "Bohrung/Innen" },
   { id: "messstifte", name: "Messstifte / Lehrstifte", group: "Bohrung/Innen" },
 
   { id: "gewindelehrdorn", name: "Gewindelehrdorn", group: "Gewinde" },
@@ -26,9 +26,9 @@ export const STANDARD_INSTRUMENTS: Instrument[] = [
   { id: "gewindemessschraube", name: "Gewindemessschraube / 3-Draht", group: "Gewinde" },
 
   { id: "messuhr_stativ", name: "Messuhr mit Stativ", group: "Form/Lage" },
-  { id: "fuehlhebel", name: "Fühlhebelmessgerät (Feinzeiger)", group: "Form/Lage" },
+  { id: "fuehlhebel", name: "Fühlhebelmessgerät", group: "Form/Lage" },
   { id: "taster_3d", name: "3D-Taster", group: "Form/Lage" },
-  { id: "kmg", name: "Koordinatenmessgerät (KMG)", group: "Form/Lage" },
+  { id: "kmg", name: "Koordinatenmessgerät", group: "Form/Lage" },
   { id: "formmessgeraet", name: "Formmessgerät", group: "Form/Lage" },
 
   { id: "winkelmesser", name: "Universalwinkelmesser", group: "Winkel/Radius/Optik" },
@@ -36,9 +36,9 @@ export const STANDARD_INSTRUMENTS: Instrument[] = [
   { id: "radiuslehre", name: "Radiuslehre", group: "Winkel/Radius/Optik" },
   { id: "profilprojektor", name: "Profilprojektor / optisch", group: "Winkel/Radius/Optik" },
   { id: "messmikroskop", name: "Messmikroskop", group: "Winkel/Radius/Optik" },
-  { id: "keyence", name: "Keyence (Messsystem)", group: "Winkel/Radius/Optik" },
+  { id: "keyence", name: "Keyence", group: "Winkel/Radius/Optik" },
 
-  { id: "rauheit", name: "Rauheitsmessgerät (Tastschnitt)", group: "Oberfläche/Sicht" },
+  { id: "rauheit", name: "Rauheitsmessgerät", group: "Oberfläche/Sicht" },
   { id: "rauheit_vergleich", name: "Rauheitsvergleichsmuster", group: "Oberfläche/Sicht" },
   { id: "schichtdicke", name: "Schichtdickenmessgerät", group: "Oberfläche/Sicht" },
   { id: "sichtpruefung", name: "Sichtprüfung", group: "Oberfläche/Sicht" },
