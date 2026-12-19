@@ -30,6 +30,7 @@ import { HistoryDialog } from "./HistoryDialog";
 import { ImageEditor } from "./ImageEditor";
 import { ProtocolView } from "./ProtocolView";
 import { SettingsDialog } from "./SettingsDialog";
+import { DownloadDialog } from "./DownloadDialog";
 import { Toast, type ToastData } from "./Toast";
 
 type Step = "capture" | "edit" | "analyze" | "protocol";
@@ -62,6 +63,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<InspectionProtocol[]>([]);
   const [addInstrumentFor, setAddInstrumentFor] = useState<string | null>(null);
@@ -235,11 +237,9 @@ export function App() {
             })}
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            {install && (
-              <button type="button" className="rounded-md px-2 py-1.5 text-sm text-amber-300 hover:bg-white/10" onClick={install}>
-                ⤓<span className="hidden md:inline"> Installieren</span>
-              </button>
-            )}
+            <button type="button" className="rounded-md px-2 py-1.5 text-sm text-amber-300 hover:bg-white/10" onClick={() => setDownloadOpen(true)} title="App laden & weitergeben">
+              ⤓<span className="hidden md:inline"> App laden</span>
+            </button>
             <button
               type="button"
               className="rounded-md px-2 py-1.5 text-sm hover:bg-white/10"
@@ -317,6 +317,8 @@ export function App() {
           />
         )}
       </main>
+
+      {downloadOpen && <DownloadDialog onClose={() => setDownloadOpen(false)} install={install} />}
 
       {settingsOpen && (
         <SettingsDialog
