@@ -15,14 +15,14 @@ des Geräts. Den Server braucht man nur, wenn der Gemini-Schlüssel dort hinterl
 | `Pruefprotokoll-Projekt.zip` | kompletter Projektordner (Quelltext) |
 | `Pruefprotokoll-Web.zip` | fertige Web-Dateien für einen eigenen HTTPS-Webserver (Smartphone, Installieren) |
 
-- **Sofort:** GitHub → *Actions* → *Prüfprotokoll-App (PWA)* → letzter grüner Lauf → unten bei
+- **Sofort:** GitHub → *Actions* → *CI* → letzter grüner Lauf → unten bei
   *Artifacts* „Pruefprotokoll-Windows“. Das ZIP enthält alle drei Dateien. Der Download geht nur mit
   GitHub-Anmeldung, und das Artefakt wird nach 90 Tagen gelöscht.
 - **Dauerhafter Link (Release):** GitHub → *Releases* → *Draft a new release* → bei *Choose a tag*
-  einen neuen Tag `pruefprotokoll-v0.1.0` eintippen → als *Target* den Branch mit der App wählen →
+  einen neuen Tag `v0.1.0` eintippen → als *Target* den Branch `main` wählen →
   *Publish release*. GitHub Actions baut dann die EXE und hängt sie nach etwa 5–10 Minuten
   zusammen mit den beiden ZIPs an das Release an. Direkter Link danach:
-  `https://github.com/danielsauerwald/Daten-bertragung-CNC/releases/download/pruefprotokoll-v0.1.0/Pruefprotokoll.exe`
+  `https://github.com/danielsauerwald/pruefprotokoll/releases/download/v0.1.0/Pruefprotokoll.exe`
 
 ## Ablauf
 
@@ -46,6 +46,7 @@ mit Allgemeintoleranz blendet ein Klick aus.
 ## Schnellstart
 
 ```bash
+git clone https://github.com/danielsauerwald/pruefprotokoll
 cd pruefprotokoll
 npm install
 npm run dev          # http://localhost:3000
@@ -100,10 +101,11 @@ nutzt die Kamera und funktioniert auch offline (nur die KI-Auswertung braucht Ne
 dem App Store oder Play Store ist dafür nicht nötig.
 
 **1. Einmal bereitstellen (GitHub Pages, kostenlos, HTTPS):**
-1. Den Branch mit der App in den Standard-Branch des Repos übernehmen (Merge).
-2. GitHub → *Settings* → *Pages* → *Source*: **GitHub Actions**.
-3. *Actions* → *Prüfprotokoll-App veröffentlichen* → *Run workflow*. Nach etwa 2 Minuten steht die App unter
-   `https://danielsauerwald.github.io/Daten-bertragung-CNC/pruefprotokoll/`.
+1. GitHub → *Settings* → *Pages* → *Source*: **GitHub Actions**.
+2. *Actions* → *Pages* → *Run workflow*. Nach etwa 2 Minuten steht die App unter
+   `https://danielsauerwald.github.io/pruefprotokoll/`. Danach veröffentlicht jede Änderung an `main` automatisch.
+   Hinweis: GitHub Pages ist bei **privaten** Repos nur mit bezahltem GitHub-Tarif (Pro/Team) verfügbar,
+   sonst das Repo auf öffentlich stellen (es enthält nur Programmcode) oder die Web-Dateien selbst hosten.
 
 Wer das lieber nicht öffentlich im Netz haben möchte: `Pruefprotokoll-Web.zip` (siehe Download) auf einen
 eigenen Webserver mit HTTPS legen, oder `npm run build && npm start` hinter einem HTTPS-Proxy betreiben.
@@ -260,9 +262,8 @@ npm run build        # Server-Version (next start)
 npm run build:static # statische Dateien in out/ (Desktop-EXE, einfacher Webserver)
 ```
 
-GitHub Actions (`.github/workflows/pruefprotokoll.yml`) führt bei jeder Änderung unter
-`pruefprotokoll/` Lint, Typprüfung, Tests und Build aus und baut die Windows-EXE samt Selbsttest.
-Ein Tag `pruefprotokoll-v*` (z. B. `pruefprotokoll-v0.2.0`) veröffentlicht EXE und ZIPs als Release.
+GitHub Actions (`.github/workflows/ci.yml`) führt bei jeder Änderung Lint, Typprüfung, Tests und Build aus und baut die Windows-EXE samt Selbsttest.
+Ein Tag `v*` (z. B. `v0.2.0`) veröffentlicht EXE und ZIPs als Release.
 
 > **Hinweis:** Die KI liest Zeichnungen gut, aber nicht fehlerfrei. Das Protokoll ist ein Entwurf.
 > Merkmale und Toleranzen vor der Prüfung immer mit der Zeichnung abgleichen.
