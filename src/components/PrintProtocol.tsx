@@ -23,6 +23,8 @@ interface Props {
   instruments: Instrument[];
   options: PrintOptions;
   drawingUrl?: string;
+  /** Bildschirm-Vorschau statt Druckansicht */
+  preview?: boolean;
 }
 
 function Blank({ value, minH = "" }: { value: string; minH?: string }) {
@@ -44,7 +46,7 @@ function Box({ checked }: { checked?: boolean }) {
   );
 }
 
-export function PrintProtocol({ protocol, instruments, options, drawingUrl }: Props) {
+export function PrintProtocol({ protocol, instruments, options, drawingUrl, preview }: Props) {
   const h = protocol.header;
   const items = activeItems(protocol);
   const landscape = options.orientation === "landscape";
@@ -64,10 +66,10 @@ export function PrintProtocol({ protocol, instruments, options, drawingUrl }: Pr
   ];
 
   return (
-    <div className="hidden bg-white text-[8.5pt] leading-tight text-black print:block">
-      <style>{`@page { size: A4 ${options.orientation}; margin: 9mm 9mm 12mm 9mm;
+    <div className={`bg-white text-[8.5pt] leading-tight text-black ${preview ? "block" : "hidden print:block"}`}>
+      {!preview && <style>{`@page { size: A4 ${options.orientation}; margin: 9mm 9mm 12mm 9mm;
         @bottom-left { content: "${(h.drawingNumber || h.drawingTitle || "").replace(/"/g, "'")}"; font-size: 7pt; color: #555; }
-        @bottom-right { content: "Seite " counter(page) " / " counter(pages); font-size: 7pt; color: #555; } }`}</style>
+        @bottom-right { content: "Seite " counter(page) " / " counter(pages); font-size: 7pt; color: #555; } }`}</style>}
 
       <div className="mb-[3mm] flex items-start gap-[4mm] border-b-2 border-black pb-[2mm]">
         <div className="flex-1">
@@ -191,7 +193,7 @@ export function PrintProtocol({ protocol, instruments, options, drawingUrl }: Pr
       </div>
 
       {options.attachDrawing && (drawingUrl || protocol.thumbnail) && (
-        <div className="break-before-page">
+        <div className={preview ? "mt-[10mm] border-t-2 border-dashed border-red-300 pt-[4mm]" : "break-before-page"}>
           <div className="mb-[2mm] text-[10pt] font-bold">
             Anlage: Zeichnung {h.drawingNumber} {h.drawingTitle && `– ${h.drawingTitle}`}
           </div>

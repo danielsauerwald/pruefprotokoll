@@ -33,7 +33,9 @@ const KEYS = {
   current: "pruefprotokoll.current.v1",
 };
 
-const MAX_HISTORY = 30;
+const MAX_HISTORY = 300;
+/** Nur die neuesten Protokolle behalten ihr Vorschaubild (spart Speicher, damit alte Protokolle lange abrufbar bleiben). */
+const KEEP_THUMBNAILS = 25;
 
 function read<T>(key: string, fallback: T): T {
   if (typeof localStorage === "undefined") return fallback;
@@ -78,7 +80,7 @@ export function loadHistory(): InspectionProtocol[] {
 export function saveToHistory(p: InspectionProtocol): boolean {
   let list = loadHistory().filter((x) => x.id !== p.id);
   list.unshift(p);
-  list = list.slice(0, MAX_HISTORY);
+  list = list.slice(0, MAX_HISTORY).map((x, i) => (i >= KEEP_THUMBNAILS && x.thumbnail ? { ...x, thumbnail: undefined } : x));
   // Bei vollem Speicher ältere Einträge opfern, zuletzt ohne Vorschaubild speichern
   while (!write(KEYS.history, list)) {
     if (list.length > 1) list.pop();
