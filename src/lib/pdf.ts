@@ -231,7 +231,6 @@ export async function buildPdf(
           };
       return [
         String(i + 1),
-        pdfText(item.view),
         feature,
         tol,
         pdfText(d.resolved.summary),
@@ -245,8 +244,8 @@ export async function buildPdf(
         verdict === "nok" ? "x" : "",
       ];
     });
-    body.push(new Array(9).fill("") as Row);
-    if (!options.compact) body.push(new Array(9).fill("") as Row);
+    body.push(new Array(8).fill("") as Row);
+    if (!options.compact) body.push(new Array(8).fill("") as Row);
 
     autoTable(doc, {
       startY: headEnd + 2.5,
@@ -254,7 +253,6 @@ export async function buildPdf(
       head: [
         [
           "Pos",
-          "Ansicht",
           "Merkmal",
           "Toleranz",
           "Grenzmaße",
@@ -287,20 +285,19 @@ export async function buildPdf(
       },
       columnStyles: {
         0: { cellWidth: 8, halign: "center", fontStyle: "bold" },
-        1: { cellWidth: 16, fontSize: 7 * sc },
-        2: { cellWidth: "auto", fontStyle: "bold" },
-        3: { cellWidth: 22 },
-        4: { cellWidth: 26, fontSize: 7 * sc },
-        5: { cellWidth: landscape ? 52 : 40, fontSize: 7 * sc },
-        6: { cellWidth: landscape ? 42 : 22 },
+        1: { cellWidth: "auto", fontStyle: "bold" },
+        2: { cellWidth: 22 },
+        3: { cellWidth: 26, fontSize: 7 * sc },
+        4: { cellWidth: landscape ? 52 : 40, fontSize: 7 * sc },
+        5: { cellWidth: landscape ? 62 : 38 },
+        6: { cellWidth: 13, halign: "center" },
         7: { cellWidth: 13, halign: "center" },
-        8: { cellWidth: 13, halign: "center" },
       },
       // Kästchen für i.O./n.i.O. statt Text; ein „x“ kennzeichnet das gesetzte Kreuz
       didParseCell: (data) => {
         if (
           data.section === "body" &&
-          (data.column.index === 7 || data.column.index === 8)
+          (data.column.index === 6 || data.column.index === 7)
         ) {
           (data.cell as { _mark?: boolean })._mark =
             data.cell.text.join("") === "x";
@@ -310,7 +307,7 @@ export async function buildPdf(
       didDrawCell: (data) => {
         if (
           data.section !== "body" ||
-          (data.column.index !== 7 && data.column.index !== 8)
+          (data.column.index !== 6 && data.column.index !== 7)
         )
           return;
         const s = 3.4;

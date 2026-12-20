@@ -159,12 +159,11 @@ export function PrintProtocol({
         <thead className="table-header-group bg-slate-200 text-left text-[7.5pt]">
           <tr>
             <th className="w-[8mm] text-center">Pos</th>
-            <th className="w-[18mm]">Ansicht</th>
             <th>Merkmal</th>
             <th className="w-[22mm]">Toleranz</th>
             <th className="w-[28mm]">Grenzmaße</th>
             <th className={landscape ? "w-[45mm]" : "w-[32mm]"}>Messmittel</th>
-            <th className={landscape ? "w-[42mm]" : "w-[26mm]"}>Istwert</th>
+            <th className={landscape ? "w-[62mm]" : "w-[44mm]"}>Istwert</th>
             <th className="w-[13mm] text-center">i.O.</th>
             <th className="w-[13mm] text-center">n.i.O.</th>
           </tr>
@@ -178,7 +177,6 @@ export function PrintProtocol({
             return (
               <tr key={item.id} className="break-inside-avoid">
                 <td className="text-center font-bold">{i + 1}</td>
-                <td className="text-[7.5pt]">{item.view}</td>
                 <td className="font-mono font-semibold">
                   <Blank value={item.feature} minH="min-h-[5mm]" />
                   {item.note && (
@@ -222,7 +220,6 @@ export function PrintProtocol({
           {(compact ? [0] : [0, 1]).map((k) => (
             <tr key={`leer-${k}`} className="break-inside-avoid">
               <td className={rowH} />
-              <td />
               <td />
               <td />
               <td />
