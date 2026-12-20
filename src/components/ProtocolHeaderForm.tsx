@@ -10,23 +10,57 @@ interface Props {
   onShowImage: () => void;
 }
 
-const FIELDS: { key: keyof ProtocolHeader; label: string; wide?: boolean; type?: string; placeholder?: string }[] = [
-  { key: "customer", label: "Kunde", wide: true, placeholder: "z. B. Fa. Muster & Co. (Musterstadt)" },
-  { key: "drawingTitle", label: "Zeichnungstitel", wide: true, placeholder: "Benennung lt. Schriftfeld" },
-  { key: "drawingNumber", label: "Zeichnungs-Nr.", placeholder: "z. B. 123/456" },
+const FIELDS: {
+  key: keyof ProtocolHeader;
+  label: string;
+  wide?: boolean;
+  type?: string;
+  placeholder?: string;
+}[] = [
+  {
+    key: "customer",
+    label: "Kunde",
+    wide: true,
+    placeholder: "z. B. Fa. Muster & Co. (Musterstadt)",
+  },
+  {
+    key: "drawingTitle",
+    label: "Zeichnungstitel",
+    wide: true,
+    placeholder: "Benennung lt. Schriftfeld",
+  },
+  {
+    key: "drawingNumber",
+    label: "Zeichnungs-Nr.",
+    placeholder: "z. B. 123/456",
+  },
   { key: "revision", label: "Index" },
   { key: "drawingDate", label: "Zeichnungsdatum" },
   { key: "material", label: "Werkstoff", placeholder: "z. B. 1.0037 St 37-2" },
-  { key: "generalTolerances", label: "Allgemeintoleranzen", placeholder: "z. B. ISO 2768-mK" },
-  { key: "standards", label: "Weitere Angaben", wide: true, placeholder: "z. B. ISO 8015; Oberfläche …" },
+  {
+    key: "generalTolerances",
+    label: "Allgemeintoleranzen",
+    placeholder: "z. B. ISO 2768-mK",
+  },
+  {
+    key: "standards",
+    label: "Weitere Angaben",
+    wide: true,
+    placeholder: "z. B. ISO 8015; Oberfläche …",
+  },
   { key: "orderNumber", label: "Auftrag / Artikel-Nr." },
-  { key: "internalNumber", label: "Zusätzl. Zeichnungs-Nr. (intern, „Nagel“)", placeholder: "Nummer hinter „Nagel“" },
+  { key: "internalNumber", label: "Zusätzl. Zeichnungs-Nr." },
   { key: "inspector", label: "Prüfer" },
   { key: "inspectionDate", label: "Prüfdatum", type: "date" },
 ];
 
 /** Kopfdaten des Protokolls mit Miniatur der Zeichnung. */
-export function ProtocolHeaderForm({ header, thumbnail, onChange, onShowImage }: Props) {
+export function ProtocolHeaderForm({
+  header,
+  thumbnail,
+  onChange,
+  onShowImage,
+}: Props) {
   return (
     <section className="rounded-xl border border-slate-300 bg-white p-3 shadow-xs md:p-4">
       <div className="flex flex-col gap-4 md:flex-row">
@@ -64,7 +98,11 @@ export function ProtocolHeaderForm({ header, thumbnail, onChange, onShowImage }:
           </div>
         </div>
         {thumbnail && (
-          <button type="button" onClick={onShowImage} className="btn shrink-0 self-start">
+          <button
+            type="button"
+            onClick={onShowImage}
+            className="btn shrink-0 self-start"
+          >
             🔍 Zeichnung ansehen
           </button>
         )}
