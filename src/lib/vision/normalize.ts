@@ -3,7 +3,12 @@
  * abgesichert: Was das Modell als nicht eindeutig lesbar meldet, wird zu „Nicht erkannt“.
  */
 
-import { GDT_SYMBOLS, NICHT_ERKANNT, type FeatureType, type GdtType } from "../types";
+import {
+  GDT_SYMBOLS,
+  NICHT_ERKANNT,
+  type FeatureType,
+  type GdtType,
+} from "../types";
 import { detectGdt, inferType, isUnrecognized } from "../tolerance/parse";
 import type { RawVisionResponse } from "./prompt";
 import type { VisionFeature, VisionHeader, VisionResult } from "./types";
@@ -27,7 +32,10 @@ function str(v: unknown, max = 200): string {
   if (typeof v === "number") return String(v).replace(".", ",");
   if (typeof v !== "string") return "";
   const s = v.replace(/\s+/g, " ").trim().slice(0, max);
-  return isUnrecognized(s) || /^(nicht (lesbar|erkennbar)|unleserlich|unknown|n\/a)$/i.test(s) ? NICHT_ERKANNT : s;
+  return isUnrecognized(s) ||
+    /^(nicht (lesbar|erkennbar)|unleserlich|unknown|n\/a)$/i.test(s)
+    ? NICHT_ERKANNT
+    : s;
 }
 
 function bool(v: unknown, fallback: boolean): boolean {
@@ -36,10 +44,18 @@ function bool(v: unknown, fallback: boolean): boolean {
 
 /** Bildbeschreibungen statt Werten („siehe Bild“, „[Ausschnitt]“) gelten als nicht erkannt. */
 function looksLikeImageReference(s: string): boolean {
-  return /siehe (bild|ausschnitt|foto)|bildausschnitt|\[(bild|image|crop)/i.test(s) || /^data:image\//.test(s);
+  return (
+    /siehe (bild|ausschnitt|foto)|bildausschnitt|\[(bild|image|crop)/i.test(
+      s,
+    ) || /^data:image\//.test(s)
+  );
 }
 
-export function normalizeVisionResponse(raw: unknown, provider: string, model?: string): VisionResult {
+export function normalizeVisionResponse(
+  raw: unknown,
+  provider: string,
+  model?: string,
+): VisionResult {
   const r = (raw && typeof raw === "object" ? raw : {}) as RawVisionResponse;
   const tb = r.title_block ?? {};
 
@@ -63,19 +79,35 @@ export function normalizeVisionResponse(raw: unknown, provider: string, model?: 
     let tolerance = str(f.tolerance, 80);
     if (!feature && !tolerance) continue;
 
-    if (!feature || looksLikeImageReference(feature) || f.feature_legible === false) feature = NICHT_ERKANNT;
-    if (looksLikeImageReference(tolerance) || f.tolerance_legible === false) tolerance = NICHT_ERKANNT;
+    if (
+      !feature ||
+      looksLikeImageReference(feature) ||
+      f.feature_legible === false
+    )
+      feature = NICHT_ERKANNT;
+    if (looksLikeImageReference(tolerance) || f.tolerance_legible === false)
+      tolerance = NICHT_ERKANNT;
 
-    let type = FEATURE_TYPES.includes(f.feature_type as FeatureType) ? (f.feature_type as FeatureType) : undefined;
+    let type = FEATURE_TYPES.includes(f.feature_type as FeatureType)
+      ? (f.feature_type as FeatureType)
+      : undefined;
     const inferred = inferType(feature);
-    if (!type) type = inferred?.type ?? (/\d/.test(feature) ? "length" : "other");
+    if (!type)
+      type = inferred?.type ?? (/\d/.test(feature) ? "length" : "other");
 
     let gdt: GdtType | undefined =
-      typeof f.gdt_type === "string" && f.gdt_type in GDT_SYMBOLS ? (f.gdt_type as GdtType) : undefined;
+      typeof f.gdt_type === "string" && f.gdt_type in GDT_SYMBOLS
+        ? (f.gdt_type as GdtType)
+        : undefined;
     if (type === "geometric" && !gdt) gdt = detectGdt(feature) ?? undefined;
     if (type !== "geometric") gdt = undefined;
 
-    const confidence = f.confidence === "high" || f.confidence === "medium" || f.confidence === "low" ? f.confidence : "medium";
+    const confidence =
+      f.confidence === "high" ||
+      f.confidence === "medium" ||
+      f.confidence === "low"
+        ? f.confidence
+        : "medium";
 
     features.push({
       view: str(f.view, 60) === NICHT_ERKANNT ? "" : str(f.view, 60),
@@ -108,7 +140,8 @@ export function extractJson(text: string): unknown {
     if (fenced) return JSON.parse(fenced[1]);
     const start = trimmed.indexOf("{");
     const end = trimmed.lastIndexOf("}");
-    if (start >= 0 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
+    if (start >= 0 && end > start)
+      return JSON.parse(trimmed.slice(start, end + 1));
     throw new Error("Antwort enthält kein JSON");
   }
 }

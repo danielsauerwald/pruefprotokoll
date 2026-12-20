@@ -17,6 +17,9 @@ import type {
 import { DeletedPanel } from "./DeletedPanel";
 import { Dialog } from "./Dialog";
 import { PrintPreview } from "./PrintPreview";
+import { ResultDialog } from "./ResultDialog";
+import { ScanDialog } from "./ScanDialog";
+import type { ActualRowQuery, ActualsResult } from "@/lib/vision/actuals";
 import { ItemRow, type ItemRowHandlers } from "./ItemRow";
 import { PrintProtocol, type PrintOptions } from "./PrintProtocol";
 import { ProtocolHeaderForm } from "./ProtocolHeaderForm";
@@ -29,6 +32,11 @@ interface Props {
   drawingUrl?: string;
   onAddInstrument: (itemId: string) => void;
   onToast: (t: Omit<ToastData, "id">) => void;
+  onReadActuals: (
+    image: Blob,
+    rows: ActualRowQuery[],
+    signal: AbortSignal,
+  ) => Promise<ActualsResult>;
 }
 
 /** Schritt 4: Prüfprotokoll bearbeiten, löschen/wiederherstellen, drucken, exportieren. */
@@ -39,10 +47,13 @@ export function ProtocolView({
   drawingUrl,
   onAddInstrument,
   onToast,
+  onReadActuals,
 }: Props) {
   const [tab, setTab] = useState<"items" | "deleted">("items");
   const [onlyUnrecognized, setOnlyUnrecognized] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [imageOpen, setImageOpen] = useState(false);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
@@ -326,6 +337,23 @@ export function ProtocolView({
               <button
                 type="button"
                 className="btn"
+                onClick={() => setScanOpen(true)}
+                title="Foto des ausgefüllten Protokolls: Istwerte automatisch lesen"
+              >
+                📷 Istwerte einlesen
+              </button>
+              {active.some((i) => i.actual.trim()) && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setResultOpen(true)}
+                >
+                  📊 Auswertung
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn"
                 onClick={autoSort}
                 title="Genaue Maße (Messschieber, Bügelmessschraube, Lehrdorn, Lehrring) oben; Winkel, Oberfläche, Form und Lage unten"
               >
@@ -436,6 +464,25 @@ export function ProtocolView({
           </div>
         )}
       </div>
+
+      {scanOpen && (
+        <ScanDialog
+          protocol={protocol}
+          dispatch={dispatch}
+          readActuals={onReadActuals}
+          onClose={() => setScanOpen(false)}
+          onApplied={() => {
+            setScanOpen(false);
+            setResultOpen(true);
+          }}
+        />
+      )}
+      {resultOpen && (
+        <ResultDialog
+          protocol={protocol}
+          onClose={() => setResultOpen(false)}
+        />
+      )}
 
       <PrintProtocol
         protocol={protocol}

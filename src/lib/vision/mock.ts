@@ -55,19 +55,27 @@ export const DEMO_RESULT: VisionResult = {
     f("Schnitt A-A", "15°", "±30′", "angle"),
     f("Schnitt A-A", "M10-LH", "6G", "thread", { internal: true }),
     f("Schnitt A-A", "Ø 24", "h11 (0/-0,130)", "outer_diameter"),
-    f("Schnitt A-A", "4,7", NICHT_ERKANNT, "length", { confidence: "low", note: "Toleranz verwischt" }),
+    f("Schnitt A-A", "4,7", NICHT_ERKANNT, "length", {
+      confidence: "low",
+      note: "Toleranz verwischt",
+    }),
     f("Ansicht Y", "SW 16", "-0,1", "outer_diameter"),
     f("Ansicht Y", "M16x1,5", "6g", "thread"),
     f("Ansicht Y", "19,5", "", "length"),
     f("Detail Z", "max. R 0,4", "", "radius"),
-    f("Detail Z", NICHT_ERKANNT, "", "length", { confidence: "low", note: "Maßzahl durch Spiegelung verdeckt" }),
+    f("Detail Z", NICHT_ERKANNT, "", "length", {
+      confidence: "low",
+      note: "Maßzahl durch Spiegelung verdeckt",
+    }),
     f("Schnitt A-A", "↗ 0,05 A", "", "geometric", { gdt: "circular_runout" }),
     f("Schnitt A-A", "⊥ 0,02 A", "", "geometric", { gdt: "perpendicularity" }),
     f("Hinweise", "Ra 3,2", "", "surface"),
     f("Hinweise", "Kanten ISO 13715 -0,3", "", "visual"),
     f("Hinweise", "galv. verzinkt Fe/Zn8/A", "", "visual"),
   ],
-  remarks: ["Demo-Modus: feste Beispieldaten zur Musterzeichnung – nicht aus Ihrem Foto gelesen."],
+  remarks: [
+    "Demo-Modus: feste Beispieldaten zur Musterzeichnung – nicht aus Ihrem Foto gelesen.",
+  ],
 };
 
 export const mockProvider: VisionProvider = {
@@ -75,7 +83,10 @@ export const mockProvider: VisionProvider = {
   label: "Demo (ohne KI)",
   analyze(_image, options) {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => resolve(structuredClone(DEMO_RESULT)), 1200);
+      const timer = setTimeout(
+        () => resolve(structuredClone(DEMO_RESULT)),
+        1200,
+      );
       options?.signal?.addEventListener("abort", () => {
         clearTimeout(timer);
         reject(new DOMException("Abgebrochen", "AbortError"));

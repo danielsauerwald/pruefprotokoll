@@ -10,6 +10,7 @@ import { deriveItem, printableItems } from "@/lib/protocol";
 import { isUnrecognized } from "@/lib/tolerance/parse";
 import type { Instrument, InspectionProtocol } from "@/lib/types";
 import type { jsPDF as JsPdf } from "jspdf";
+import { protocolQrText, qrMatrix } from "@/lib/qr";
 import { shortenInstrumentName, shortenNote } from "./shorten";
 import { assetUrl } from "./basePath";
 import type { PrintOptions } from "@/components/PrintProtocol";
@@ -163,7 +164,10 @@ export async function buildPdf(
       ],
     ];
 
-    const headRight = W - M - (thumb ? thumbW + 4 : 0);
+    const QR = 17; // mm inkl. Ruhezone
+    const qrX = W - M - QR;
+    const thumbX = qrX - 3 - thumbW;
+    const headRight = (thumb ? thumbX : qrX) - 3;
 
     const halfW = (headRight - M) / 2;
     const labelW = 31;
@@ -190,12 +194,31 @@ export async function buildPdf(
       });
       y += Math.max(4.2 * sc, rowH + 0.8 * sc);
     }
-    const headEnd = Math.max(y, thumb ? M + 1 + thumbH : 0) + 1;
+    const headEnd = Math.max(y, thumb ? M + 1 + thumbH : 0, M + QR + 2) + 1;
+    {
+      // QR-Code mit der Protokoll-ID (zum Einlesen des ausgefüllten Blatts)
+      const m = qrMatrix(protocolQrText(protocol.id));
+      const mod = (QR - 2) / m.length;
+      doc.setFillColor(0, 0, 0);
+      m.forEach((row, r) =>
+        row.forEach(
+          (dark, c) =>
+            dark &&
+            doc.rect(
+              qrX + 1 + c * mod,
+              M + 1 + r * mod,
+              mod + 0.02,
+              mod + 0.02,
+              "F",
+            ),
+        ),
+      );
+    }
     if (thumb) {
-      doc.addImage(thumb.data, "JPEG", W - M - thumbW, M, thumbW, thumbH);
+      doc.addImage(thumb.data, "JPEG", thumbX, M, thumbW, thumbH);
       doc.setDrawColor(150);
       doc.setLineWidth(0.2);
-      doc.rect(W - M - thumbW, M, thumbW, thumbH);
+      doc.rect(thumbX, M, thumbW, thumbH);
     }
     doc.setDrawColor(0);
     doc.setLineWidth(0.5);

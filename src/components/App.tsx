@@ -1,13 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { assetUrl } from "@/lib/basePath";
 import { usePwa } from "@/hooks/usePwa";
 import { useUpdateCheck } from "@/hooks/useUpdateCheck";
 import { UpdatePrompt } from "./UpdatePrompt";
-import { canvasToBlob, loadImageFile, loadImageUrl, thumbnailDataUrl } from "@/lib/image/load";
+import {
+  canvasToBlob,
+  loadImageFile,
+  loadImageUrl,
+  thumbnailDataUrl,
+} from "@/lib/image/load";
 import { customInstrumentId, STANDARD_INSTRUMENTS } from "@/lib/instruments";
-import { createItem, newProtocol, protocolFromVision, protocolReducer } from "@/lib/protocol";
+import {
+  createItem,
+  newProtocol,
+  protocolFromVision,
+  protocolReducer,
+} from "@/lib/protocol";
 import {
   deleteFromHistory,
   loadCurrentId,
@@ -21,7 +38,15 @@ import {
 } from "@/lib/storage";
 import { isUnrecognized } from "@/lib/tolerance/parse";
 import type { Instrument, InspectionProtocol } from "@/lib/types";
-import { analyzeDrawing, fetchServerStatus, OFFLINE_STATUS, PROVIDER_LABELS, resolveProvider, type ServerStatus } from "@/lib/vision/client";
+import {
+  analyzeDrawing,
+  readActuals,
+  fetchServerStatus,
+  OFFLINE_STATUS,
+  PROVIDER_LABELS,
+  resolveProvider,
+  type ServerStatus,
+} from "@/lib/vision/client";
 import { DEMO_IMAGE_URL } from "@/lib/vision/mock";
 import { AnalyzeStep } from "./AnalyzeStep";
 import { CaptureStep } from "./CaptureStep";
@@ -47,17 +72,26 @@ export function App() {
   const [initial] = useState(() => {
     const settings = loadSettings();
     const currentId = loadCurrentId();
-    const last = currentId ? loadHistory().find((p) => p.id === currentId) : undefined;
+    const last = currentId
+      ? loadHistory().find((p) => p.id === currentId)
+      : undefined;
     return { settings, last, custom: loadCustomInstruments() };
   });
   const [step, setStep] = useState<Step>(initial.last ? "protocol" : "capture");
   const [settings, setSettings] = useState<AppSettings>(initial.settings);
   const [status, setStatus] = useState<ServerStatus>(OFFLINE_STATUS);
   const [custom, setCustom] = useState<Instrument[]>(initial.custom);
-  const [protocol, dispatch] = useReducer(protocolReducer, undefined, () => initial.last ?? newProtocol(initial.settings.inspector));
+  const [protocol, dispatch] = useReducer(
+    protocolReducer,
+    undefined,
+    () => initial.last ?? newProtocol(initial.settings.inspector),
+  );
   const [source, setSource] = useState<HTMLCanvasElement | null>(null);
   const [sourceKey, setSourceKey] = useState(0);
-  const [processed, setProcessed] = useState<{ canvas: HTMLCanvasElement; previewUrl: string } | null>(null);
+  const [processed, setProcessed] = useState<{
+    canvas: HTMLCanvasElement;
+    previewUrl: string;
+  } | null>(null);
   const [drawingUrl, setDrawingUrl] = useState<string>();
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,10 +106,16 @@ export function App() {
   const { install } = usePwa();
   const { updateAvailable, applyUpdate, dismissUpdate } = useUpdateCheck();
 
-  const instruments = useMemo(() => [...STANDARD_INSTRUMENTS, ...custom], [custom]);
+  const instruments = useMemo(
+    () => [...STANDARD_INSTRUMENTS, ...custom],
+    [custom],
+  );
   const provider = resolveProvider(settings, status);
 
-  const showToast = useCallback((t: Omit<ToastData, "id">) => setToast({ ...t, id: Date.now() }), []);
+  const showToast = useCallback(
+    (t: Omit<ToastData, "id">) => setToast({ ...t, id: Date.now() }),
+    [],
+  );
   const dismissToast = useCallback(() => setToast(null), []);
 
   // Serverstatus: Ist dort ein Gemini-Schlüssel hinterlegt?
@@ -90,7 +130,8 @@ export function App() {
   }, [protocol, step]);
   useEffect(() => {
     const flush = () => {
-      if (latest.current.step === "protocol") saveToHistory(latest.current.protocol);
+      if (latest.current.step === "protocol")
+        saveToHistory(latest.current.protocol);
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") flush();
@@ -107,7 +148,11 @@ export function App() {
   useEffect(() => {
     if (step !== "protocol") return;
     const t = setTimeout(() => {
-      if (!saveToHistory(protocol)) showToast({ message: "Speicher voll – Protokoll bitte als JSON exportieren.", tone: "error" });
+      if (!saveToHistory(protocol))
+        showToast({
+          message: "Speicher voll – Protokoll bitte als JSON exportieren.",
+          tone: "error",
+        });
     }, 500);
     return () => clearTimeout(t);
   }, [protocol, step, showToast]);
@@ -120,7 +165,10 @@ export function App() {
       setSourceKey((k) => k + 1);
       setStep("edit");
     } catch (e) {
-      showToast({ message: (e as Error).message || "Bild konnte nicht geladen werden.", tone: "error" });
+      showToast({
+        message: (e as Error).message || "Bild konnte nicht geladen werden.",
+        tone: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -150,8 +198,14 @@ export function App() {
       });
       dispatch({ type: "replace", protocol: p });
       setStep("protocol");
-      const unrecognized = p.items.filter((i) => !i.removed && (isUnrecognized(i.feature) || isUnrecognized(i.tolerance))).length;
-      const refs = p.items.filter((i) => i.removed?.reason === "reference").length;
+      const unrecognized = p.items.filter(
+        (i) =>
+          !i.removed &&
+          (isUnrecognized(i.feature) || isUnrecognized(i.tolerance)),
+      ).length;
+      const refs = p.items.filter(
+        (i) => i.removed?.reason === "reference",
+      ).length;
       showToast({
         message: [
           `${p.items.length - refs} Merkmale erkannt`,
@@ -171,7 +225,11 @@ export function App() {
     if (provider === "demo" && !sampleRef.current) {
       // Eigenes Foto ohne Schlüssel: keine erfundenen Beispieldaten anzeigen
       setSettingsOpen(true);
-      showToast({ message: "Für die Auswertung zuerst den Gemini-API-Schlüssel eintragen – oder „Ohne Foto anlegen“ wählen.", tone: "error" });
+      showToast({
+        message:
+          "Für die Auswertung zuerst den Gemini-API-Schlüssel eintragen – oder „Ohne Foto anlegen“ wählen.",
+        tone: "error",
+      });
       return;
     }
     const previewUrl = thumbnailDataUrl(canvas, 360, 0.5); // klein halten: nur Verlauf/Kopf, spart Speicher
@@ -187,7 +245,9 @@ export function App() {
 
   const addCustomInstrument = (name: string) => {
     const id = customInstrumentId(name);
-    const exists = instruments.find((i) => i.id === id || i.name.toLowerCase() === name.toLowerCase());
+    const exists = instruments.find(
+      (i) => i.id === id || i.name.toLowerCase() === name.toLowerCase(),
+    );
     let next = custom;
     if (!exists) {
       next = [...custom, { id, name, group: "Eigene", custom: true }];
@@ -195,7 +255,11 @@ export function App() {
       saveCustomInstruments(next);
     }
     if (addInstrumentFor && addInstrumentFor !== "settings") {
-      dispatch({ type: "setInstrument", id: addInstrumentFor, instrumentId: exists?.id ?? id });
+      dispatch({
+        type: "setInstrument",
+        id: addInstrumentFor,
+        instrumentId: exists?.id ?? id,
+      });
     }
     setAddInstrumentFor(null);
   };
@@ -209,7 +273,9 @@ export function App() {
 
   const stepIndex = STEPS.findIndex((s) => s.key === step);
   const canGo = (k: Step) =>
-    k === "capture" || (k === "edit" && !!source) || (k === "protocol" && (protocol.items.length > 0 || step === "protocol"));
+    k === "capture" ||
+    (k === "edit" && !!source) ||
+    (k === "protocol" && (protocol.items.length > 0 || step === "protocol"));
 
   return (
     <div className="min-h-dvh">
@@ -220,7 +286,10 @@ export function App() {
             <img src={assetUrl("/icons/icon.svg")} alt="" className="h-7 w-7" />
             <span className="hidden sm:inline">Prüfprotokoll</span>
           </div>
-          <nav className="ml-2 flex min-w-0 items-center gap-0.5 overflow-x-auto text-xs sm:ml-4 sm:text-sm" aria-label="Schritte">
+          <nav
+            className="ml-2 flex min-w-0 items-center gap-0.5 overflow-x-auto text-xs sm:ml-4 sm:text-sm"
+            aria-label="Schritte"
+          >
             {STEPS.map((s, i) => {
               const active = s.key === step;
               const enabled = !active && s.key !== "analyze" && canGo(s.key);
@@ -232,10 +301,16 @@ export function App() {
                   onClick={() => setStep(s.key)}
                   aria-current={active ? "step" : undefined}
                   className={`shrink-0 rounded-md px-2 py-1.5 ${
-                    active ? "bg-amber-400 font-bold text-slate-900" : enabled ? "text-slate-200 hover:bg-white/10" : "text-slate-500"
+                    active
+                      ? "bg-amber-400 font-bold text-slate-900"
+                      : enabled
+                        ? "text-slate-200 hover:bg-white/10"
+                        : "text-slate-500"
                   }`}
                 >
-                  <span className={i <= stepIndex || active ? "" : "opacity-80"}>
+                  <span
+                    className={i <= stepIndex || active ? "" : "opacity-80"}
+                  >
                     {i + 1}
                     <span className="hidden sm:inline"> {s.label}</span>
                   </span>
@@ -244,7 +319,12 @@ export function App() {
             })}
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            <button type="button" className="rounded-md px-2 py-1.5 text-sm text-amber-300 hover:bg-white/10" onClick={() => setDownloadOpen(true)} title="App laden & weitergeben">
+            <button
+              type="button"
+              className="rounded-md px-2 py-1.5 text-sm text-amber-300 hover:bg-white/10"
+              onClick={() => setDownloadOpen(true)}
+              title="App laden & weitergeben"
+            >
               ⤓<span className="hidden md:inline"> App laden</span>
             </button>
             <button
@@ -305,7 +385,9 @@ export function App() {
             source={source}
             onBack={() => setStep("capture")}
             onAnalyze={onAnalyze}
-            analyzeLabel={provider === "demo" ? "Demo auswerten" : "Zeichnung auswerten"}
+            analyzeLabel={
+              provider === "demo" ? "Demo auswerten" : "Zeichnung auswerten"
+            }
           />
         )}
         {step === "analyze" && (
@@ -314,7 +396,9 @@ export function App() {
             providerLabel={PROVIDER_LABELS[provider]}
             error={analyzeError}
             onCancel={cancelAnalysis}
-            onRetry={() => processed && runAnalysis(processed.canvas, processed.previewUrl)}
+            onRetry={() =>
+              processed && runAnalysis(processed.canvas, processed.previewUrl)
+            }
             onBack={() => setStep(source ? "edit" : "capture")}
             onManual={startManual}
           />
@@ -327,11 +411,19 @@ export function App() {
             drawingUrl={drawingUrl}
             onAddInstrument={setAddInstrumentFor}
             onToast={showToast}
+            onReadActuals={(image, rows, signal) =>
+              readActuals(image, rows, settings, status, signal)
+            }
           />
         )}
       </main>
 
-      {downloadOpen && <DownloadDialog onClose={() => setDownloadOpen(false)} install={install} />}
+      {downloadOpen && (
+        <DownloadDialog
+          onClose={() => setDownloadOpen(false)}
+          install={install}
+        />
+      )}
 
       {settingsOpen && (
         <SettingsDialog
@@ -344,7 +436,12 @@ export function App() {
           onSave={(s) => {
             setSettings(s);
             saveSettings(s);
-            if (s.inspector && !protocol.header.inspector) dispatch({ type: "setHeader", field: "inspector", value: s.inspector });
+            if (s.inspector && !protocol.header.inspector)
+              dispatch({
+                type: "setHeader",
+                field: "inspector",
+                value: s.inspector,
+              });
           }}
           onAddInstrument={() => setAddInstrumentFor("settings")}
           onRemoveInstrument={(id) => {
@@ -384,7 +481,9 @@ export function App() {
         onCancel={() => setAddInstrumentFor(null)}
       />
 
-      {updateAvailable && <UpdatePrompt onUpdate={applyUpdate} onLater={dismissUpdate} />}
+      {updateAvailable && (
+        <UpdatePrompt onUpdate={applyUpdate} onLater={dismissUpdate} />
+      )}
       <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );

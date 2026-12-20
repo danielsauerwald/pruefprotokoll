@@ -6,6 +6,7 @@
 import { Fragment } from "react";
 import { evaluateActual } from "@/lib/conformity";
 import { instrumentName } from "@/lib/instruments";
+import { protocolQrText, qrMatrix } from "@/lib/qr";
 import { shortenInstrumentName, shortenNote } from "@/lib/shorten";
 import { deriveItem, printableItems } from "@/lib/protocol";
 import { isUnrecognized } from "@/lib/tolerance/parse";
@@ -52,6 +53,37 @@ function Box({ checked }: { checked?: boolean }) {
     <span className="inline-block h-[3.2mm] w-[3.2mm] border border-black text-center align-middle text-[7pt] leading-[3mm]">
       {checked ? "✕" : ""}
     </span>
+  );
+}
+
+/** QR-Code mit der Protokoll-ID: ordnet das fotografierte, ausgefüllte Blatt wieder diesem Protokoll zu. */
+function QrCode({ text }: { text: string }) {
+  const m = qrMatrix(text);
+  const n = m.length;
+  const q = 1; // Ruhezone in Modulen
+  return (
+    <svg
+      viewBox={`0 0 ${n + 2 * q} ${n + 2 * q}`}
+      className="h-[17mm] w-[17mm] shrink-0"
+      shapeRendering="crispEdges"
+      aria-label="QR-Code Protokoll"
+    >
+      <rect width={n + 2 * q} height={n + 2 * q} fill="#fff" />
+      {m.map((row, r) =>
+        row.map((dark, c) =>
+          dark ? (
+            <rect
+              key={`${r}-${c}`}
+              x={c + q}
+              y={r + q}
+              width="1"
+              height="1"
+              fill="#000"
+            />
+          ) : null,
+        ),
+      )}
+    </svg>
   );
 }
 
@@ -139,6 +171,7 @@ export function PrintProtocol({
             </tbody>
           </table>
         </div>
+        <QrCode text={protocolQrText(protocol.id)} />
         {options.showThumbnail && protocol.thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

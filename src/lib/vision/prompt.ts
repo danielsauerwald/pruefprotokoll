@@ -135,7 +135,9 @@ export const RESPONSE_SCHEMA = {
   properties: {
     title_block: {
       type: "OBJECT",
-      properties: Object.fromEntries(TITLE_FIELDS.map((f) => [f, { type: "STRING" }])),
+      properties: Object.fromEntries(
+        TITLE_FIELDS.map((f) => [f, { type: "STRING" }]),
+      ),
       required: [...TITLE_FIELDS],
       propertyOrdering: [...TITLE_FIELDS],
     },

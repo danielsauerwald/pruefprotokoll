@@ -15,7 +15,10 @@ export interface VisionFeature {
   note: string;
 }
 
-export type VisionHeader = Omit<ProtocolHeader, "inspector" | "inspectionDate" | "quantity" | "remarks">;
+export type VisionHeader = Omit<
+  ProtocolHeader,
+  "inspector" | "inspectionDate" | "quantity" | "remarks"
+>;
 
 export interface VisionResult {
   header: VisionHeader;

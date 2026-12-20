@@ -1,7 +1,16 @@
 /** Wählt im Browser den Anbieter und führt die Auswertung aus. */
 
 import type { AppSettings } from "../storage";
-import { analyzeWithGemini, DEFAULT_GEMINI_MODEL, listGeminiModels } from "./gemini";
+import {
+  readActualsWithGemini,
+  type ActualRowQuery,
+  type ActualsResult,
+} from "./actuals";
+import {
+  analyzeWithGemini,
+  DEFAULT_GEMINI_MODEL,
+  listGeminiModels,
+} from "./gemini";
 import { mockProvider } from "./mock";
 import { VisionError, type VisionResult } from "./types";
 
@@ -15,12 +24,18 @@ export interface ServerStatus {
   reachable: boolean;
 }
 
-export const OFFLINE_STATUS: ServerStatus = { configured: false, model: DEFAULT_GEMINI_MODEL, tokenRequired: false, reachable: false };
+export const OFFLINE_STATUS: ServerStatus = {
+  configured: false,
+  model: DEFAULT_GEMINI_MODEL,
+  tokenRequired: false,
+  reachable: false,
+};
 
 /** Statischer Export (Desktop-EXE, einfacher Webserver): es gibt kein /api. */
 export const SERVERLESS = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
-const NEED_OWN_KEY = "Für die KI-Auswertung unter Einstellungen einen eigenen Gemini-API-Schlüssel eintragen.";
+const NEED_OWN_KEY =
+  "Für die KI-Auswertung unter Einstellungen einen eigenen Gemini-API-Schlüssel eintragen.";
 
 export async function fetchServerStatus(): Promise<ServerStatus> {
   if (SERVERLESS) return OFFLINE_STATUS;
@@ -41,7 +56,10 @@ export async function fetchServerStatus(): Promise<ServerStatus> {
 
 export type ResolvedProvider = "demo" | "gemini-direct" | "gemini-server";
 
-export function resolveProvider(settings: AppSettings, status: ServerStatus): ResolvedProvider {
+export function resolveProvider(
+  settings: AppSettings,
+  status: ServerStatus,
+): ResolvedProvider {
   if (settings.provider === "demo") return "demo";
   if (settings.geminiApiKey.trim()) return "gemini-direct";
   if (settings.provider === "gemini") return "gemini-server";
@@ -57,7 +75,8 @@ export const PROVIDER_LABELS: Record<ResolvedProvider, string> = {
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+    reader.onload = () =>
+      resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
@@ -74,7 +93,8 @@ export async function analyzeDrawing(
   signal?: AbortSignal,
 ): Promise<VisionResult> {
   const provider = resolveProvider(settings, status);
-  const model = settings.geminiModel.trim() || status.model || DEFAULT_GEMINI_MODEL;
+  const model =
+    settings.geminiModel.trim() || status.model || DEFAULT_GEMINI_MODEL;
 
   if (provider === "demo") return mockProvider.analyze(image, { signal });
 
@@ -94,21 +114,95 @@ export async function analyzeDrawing(
   form.append("model", model);
   let res: Response;
   try {
-    res = await fetch("/api/analyze", { method: "POST", body: form, headers: authHeaders(settings), signal });
+    res = await fetch("/api/analyze", {
+      method: "POST",
+      body: form,
+      headers: authHeaders(settings),
+      signal,
+    });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new VisionError("Server nicht erreichbar – Verbindung prüfen oder eigenen API-Schlüssel eintragen.", 502);
+    throw new VisionError(
+      "Server nicht erreichbar – Verbindung prüfen oder eigenen API-Schlüssel eintragen.",
+      502,
+    );
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new VisionError(data?.error ?? `Serverfehler (HTTP ${res.status})`, res.status);
+  if (!res.ok)
+    throw new VisionError(
+      data?.error ?? `Serverfehler (HTTP ${res.status})`,
+      res.status,
+    );
   return data as VisionResult;
 }
 
-export async function fetchModels(settings: AppSettings): Promise<string[]> {
-  if (settings.geminiApiKey.trim()) return listGeminiModels(settings.geminiApiKey.trim());
-  if (SERVERLESS) throw new VisionError("Erst einen eigenen API-Schlüssel eintragen.", 400);
-  const res = await fetch("/api/models", { headers: authHeaders(settings), cache: "no-store" });
+/** Handschriftliche Istwerte aus dem Foto eines ausgefüllten Protokolls lesen (nur mit echtem Anbieter). */
+export async function readActuals(
+  image: Blob,
+  rows: ActualRowQuery[],
+  settings: AppSettings,
+  status: ServerStatus,
+  signal?: AbortSignal,
+): Promise<ActualsResult> {
+  const provider = resolveProvider(settings, status);
+  const model =
+    settings.geminiModel.trim() || status.model || DEFAULT_GEMINI_MODEL;
+  if (provider === "demo") throw new VisionError(NEED_OWN_KEY, 400);
+
+  if (provider === "gemini-direct") {
+    return readActualsWithGemini({
+      apiKey: settings.geminiApiKey.trim(),
+      model,
+      imageBase64: await blobToBase64(image),
+      mimeType: image.type || "image/jpeg",
+      rows,
+      signal,
+    });
+  }
+
+  if (SERVERLESS) throw new VisionError(NEED_OWN_KEY, 400);
+  const form = new FormData();
+  form.append("image", image, "protokoll.jpg");
+  form.append("model", model);
+  form.append("rows", JSON.stringify(rows));
+  let res: Response;
+  try {
+    res = await fetch("/api/read-actuals", {
+      method: "POST",
+      body: form,
+      headers: authHeaders(settings),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new VisionError(
+      "Server nicht erreichbar – Verbindung prüfen oder eigenen API-Schlüssel eintragen.",
+      502,
+    );
+  }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new VisionError(data?.error ?? `Serverfehler (HTTP ${res.status})`, res.status);
+  if (!res.ok)
+    throw new VisionError(
+      data?.error ?? `Serverfehler (HTTP ${res.status})`,
+      res.status,
+    );
+  return data as ActualsResult;
+}
+
+export async function fetchModels(settings: AppSettings): Promise<string[]> {
+  if (settings.geminiApiKey.trim())
+    return listGeminiModels(settings.geminiApiKey.trim());
+  if (SERVERLESS)
+    throw new VisionError("Erst einen eigenen API-Schlüssel eintragen.", 400);
+  const res = await fetch("/api/models", {
+    headers: authHeaders(settings),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok)
+    throw new VisionError(
+      data?.error ?? `Serverfehler (HTTP ${res.status})`,
+      res.status,
+    );
   return data.models as string[];
 }

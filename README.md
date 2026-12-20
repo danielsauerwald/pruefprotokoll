@@ -93,6 +93,18 @@ gelegentlich. In den Einstellungen holt „Liste laden“ die aktuell verfügbar
 - Der Service Worker (`public/sw.js`) ist nur im Produktionsbetrieb aktiv. Die Oberfläche läuft dann
   auch offline. Für die KI-Auswertung braucht man Netz, der Demo-Modus geht auch ohne.
 
+## Ausgefülltes Protokoll einlesen und auswerten
+
+Jedes gedruckte Protokoll trägt oben rechts einen kleinen **QR-Code** mit seiner Protokoll-ID.
+Nach dem Messen und handschriftlichen Eintragen der Istwerte:
+
+1. Protokoll in der App öffnen → **„📷 Istwerte einlesen“** → Blatt flach, ganz im Bild und gut beleuchtet fotografieren (QR-Code mit aufs Bild).
+2. Die KI liest **nur die handschriftliche Istwert-Spalte** – Merkmale und Toleranzen kennt die App bereits. Es wird nichts geraten: Unleserliches kommt als „Nicht erkannt“.
+3. Jeder gelesene Wert muss in der Kontrollliste **mit ✓ bestätigt** werden (unsichere orange, Werte außerhalb der Toleranz rot). „Sichere Werte bestätigen“ hakt nur eindeutig gelesene Werte innerhalb der Toleranz ab.
+4. Danach zeigt **„📊 Auswertung“** pro Merkmal i.O. / grenznah / n.i.O. mit Toleranzbalken (Lage in der Toleranz) und das Gesamtergebnis.
+
+Hinweise: Das Foto gehört über den QR-Code zu genau einem Protokoll, das auf diesem Gerät im Verlauf liegen muss. Es wird ein Gemini-Schlüssel benötigt (Einstellungen); für vertrauliche Blätter einen Schlüssel mit aktivierter Abrechnung verwenden. Das Foto wird nicht gespeichert.
+
 ## Am Handy nutzen (Android und iPhone)
 
 Es gibt **eine App für beide Systeme**: die Web-App wird einmal im Internet bereitgestellt und dann
