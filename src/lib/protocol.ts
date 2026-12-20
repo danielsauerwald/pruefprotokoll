@@ -36,7 +36,7 @@ export function emptyHeader(inspector = ""): ProtocolHeader {
     orderNumber: "",
     internalNumber: "",
     inspector,
-    inspectionDate: todayIso(),
+    inspectionDate: "",
     quantity: "",
     remarks: "",
   };
