@@ -80,7 +80,6 @@ export function PrintProtocol({
     ["Weitere Angaben", h.standards],
     ["Auftrag / Artikel", h.orderNumber],
     ["Zusätzl. Zeichn.-Nr. (intern)", h.internalNumber ?? ""],
-    ["Prüfmenge", h.quantity],
     ["Prüfer", h.inspector],
     [
       "Prüfdatum",

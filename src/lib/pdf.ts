@@ -154,7 +154,6 @@ export async function buildPdf(
       ["Weitere Angaben", h.standards],
       ["Auftrag / Artikel", h.orderNumber],
       ["Zusätzl. Nr. (intern)", h.internalNumber ?? ""],
-      ["Prüfmenge", h.quantity],
       ["Prüfer", h.inspector],
       [
         "Prüfdatum",
