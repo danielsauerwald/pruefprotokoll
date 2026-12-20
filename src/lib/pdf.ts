@@ -6,7 +6,7 @@
 
 import { evaluateActual } from "@/lib/conformity";
 import { instrumentName } from "@/lib/instruments";
-import { activeItems, deriveItem } from "@/lib/protocol";
+import { deriveItem, printableItems } from "@/lib/protocol";
 import { isUnrecognized } from "@/lib/tolerance/parse";
 import type { Instrument, InspectionProtocol } from "@/lib/types";
 import type { jsPDF as JsPdf } from "jspdf";
@@ -118,7 +118,7 @@ export async function buildPdf(
   const H = doc0.internal.pageSize.getHeight();
   const M = 9;
   const h = protocol.header;
-  const items = activeItems(protocol);
+  const items = printableItems(protocol);
 
   let thumb: { data: string; w: number; h: number } | null = null;
   if (options.showThumbnail && protocol.thumbnail) {
@@ -243,8 +243,6 @@ export async function buildPdf(
         verdict === "nok" ? "x" : "",
       ];
     });
-    body.push(new Array(8).fill("") as Row);
-    if (!options.compact) body.push(new Array(8).fill("") as Row);
 
     autoTable(doc, {
       startY: headEnd + 2.5,

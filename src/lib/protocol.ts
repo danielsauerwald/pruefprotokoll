@@ -13,7 +13,8 @@ import type {
 } from "./types";
 
 export function uid(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto)
+    return crypto.randomUUID();
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
@@ -44,10 +45,18 @@ export function emptyHeader(inspector = ""): ProtocolHeader {
 
 export function newProtocol(inspector = ""): InspectionProtocol {
   const now = Date.now();
-  return { id: uid(), createdAt: now, updatedAt: now, header: emptyHeader(inspector), items: [] };
+  return {
+    id: uid(),
+    createdAt: now,
+    updatedAt: now,
+    header: emptyHeader(inspector),
+    items: [],
+  };
 }
 
-export function createItem(partial: Partial<InspectionItem> = {}): InspectionItem {
+export function createItem(
+  partial: Partial<InspectionItem> = {},
+): InspectionItem {
   return {
     id: uid(),
     view: "",
@@ -72,19 +81,33 @@ export interface DerivedItem {
   unrecognized: boolean;
 }
 
-export function deriveItem(item: InspectionItem, header: ProtocolHeader): DerivedItem {
+export function deriveItem(
+  item: InspectionItem,
+  header: ProtocolHeader,
+): DerivedItem {
   const resolved = resolveTolerance(item, header.generalTolerances);
   const recommendation = recommendInstrument(item, resolved);
   return {
     resolved,
     recommendation,
-    instrumentId: item.instrumentManual ? item.instrumentId : recommendation.instrumentId,
-    unrecognized: isUnrecognized(item.feature) || isUnrecognized(item.tolerance),
+    instrumentId: item.instrumentManual
+      ? item.instrumentId
+      : recommendation.instrumentId,
+    unrecognized:
+      isUnrecognized(item.feature) || isUnrecognized(item.tolerance),
   };
 }
 
-export const activeItems = (p: InspectionProtocol) => p.items.filter((i) => !i.removed);
-export const removedItems = (p: InspectionProtocol) => p.items.filter((i) => i.removed);
+export const activeItems = (p: InspectionProtocol) =>
+  p.items.filter((i) => !i.removed);
+export const removedItems = (p: InspectionProtocol) =>
+  p.items.filter((i) => i.removed);
+
+/** Zeilen fürs Drucken: ohne gelöschte und ohne völlig leere Zeilen (weder Merkmal noch Toleranz noch Notiz). */
+export const printableItems = (p: InspectionProtocol) =>
+  activeItems(p).filter(
+    (i) => i.feature.trim() || i.tolerance.trim() || i.note.trim(),
+  );
 
 /** Positionsnummer = laufende Nummer unter den aktiven Zeilen. */
 export function positionOf(p: InspectionProtocol, id: string): number {
@@ -109,7 +132,11 @@ export type ProtocolAction =
   | { type: "moveItem"; id: string; delta: -1 | 1 }
   | { type: "setThumbnail"; thumbnail: string | undefined };
 
-function mapItem(p: InspectionProtocol, id: string, fn: (i: InspectionItem) => InspectionItem): InspectionProtocol {
+function mapItem(
+  p: InspectionProtocol,
+  id: string,
+  fn: (i: InspectionItem) => InspectionItem,
+): InspectionProtocol {
   return { ...p, items: p.items.map((i) => (i.id === id ? fn(i) : i)) };
 }
 
@@ -117,14 +144,22 @@ function touch(p: InspectionProtocol): InspectionProtocol {
   return { ...p, updatedAt: Date.now() };
 }
 
-export function protocolReducer(state: InspectionProtocol, action: ProtocolAction): InspectionProtocol {
+export function protocolReducer(
+  state: InspectionProtocol,
+  action: ProtocolAction,
+): InspectionProtocol {
   switch (action.type) {
     case "replace":
       return action.protocol;
     case "setHeader":
-      return touch({ ...state, header: { ...state.header, [action.field]: action.value } });
+      return touch({
+        ...state,
+        header: { ...state.header, [action.field]: action.value },
+      });
     case "updateItem":
-      return touch(mapItem(state, action.id, (i) => ({ ...i, ...action.patch })));
+      return touch(
+        mapItem(state, action.id, (i) => ({ ...i, ...action.patch })),
+      );
     case "setFeature":
       return touch(
         mapItem(state, action.id, (i) => {
@@ -132,45 +167,83 @@ export function protocolReducer(state: InspectionProtocol, action: ProtocolActio
           const next: InspectionItem = { ...i, feature: action.value };
           if (inferred) {
             // Ø behält Innen/Außen; sonst Art aus dem Text übernehmen
-            const keepDiameter = inferred.type === "outer_diameter" && (i.type === "inner_diameter" || i.type === "outer_diameter");
+            const keepDiameter =
+              inferred.type === "outer_diameter" &&
+              (i.type === "inner_diameter" || i.type === "outer_diameter");
             if (!keepDiameter) next.type = inferred.type;
-            next.gdt = inferred.gdt ?? (inferred.type === "geometric" ? i.gdt : undefined);
+            next.gdt =
+              inferred.gdt ??
+              (inferred.type === "geometric" ? i.gdt : undefined);
           }
           return next;
         }),
       );
     case "setInstrument":
-      return touch(mapItem(state, action.id, (i) => ({ ...i, instrumentId: action.instrumentId, instrumentManual: true })));
+      return touch(
+        mapItem(state, action.id, (i) => ({
+          ...i,
+          instrumentId: action.instrumentId,
+          instrumentManual: true,
+        })),
+      );
     case "resetInstrument":
-      return touch(mapItem(state, action.id, (i) => ({ ...i, instrumentId: null, instrumentManual: false })));
+      return touch(
+        mapItem(state, action.id, (i) => ({
+          ...i,
+          instrumentId: null,
+          instrumentManual: false,
+        })),
+      );
     case "addItem": {
       const item = action.item ?? createItem();
       const items = [...state.items];
-      const at = action.afterId ? items.findIndex((i) => i.id === action.afterId) + 1 : items.length;
+      const at = action.afterId
+        ? items.findIndex((i) => i.id === action.afterId) + 1
+        : items.length;
       items.splice(at > 0 ? at : items.length, 0, item);
       return touch({ ...state, items });
     }
     case "removeItem":
-      return touch(mapItem(state, action.id, (i) => ({ ...i, removed: { at: Date.now(), reason: action.reason ?? "manual" } })));
+      return touch(
+        mapItem(state, action.id, (i) => ({
+          ...i,
+          removed: { at: Date.now(), reason: action.reason ?? "manual" },
+        })),
+      );
     case "removeMany": {
       const ids = new Set(action.ids);
       const at = Date.now();
       return touch({
         ...state,
-        items: state.items.map((i) => (ids.has(i.id) && !i.removed ? { ...i, removed: { at, reason: action.reason } } : i)),
+        items: state.items.map((i) =>
+          ids.has(i.id) && !i.removed
+            ? { ...i, removed: { at, reason: action.reason } }
+            : i,
+        ),
       });
     }
     case "restoreItem":
       return touch(mapItem(state, action.id, (i) => ({ ...i, removed: null })));
     case "restoreMany": {
       const ids = new Set(action.ids);
-      return touch({ ...state, items: state.items.map((i) => (ids.has(i.id) ? { ...i, removed: null } : i)) });
+      return touch({
+        ...state,
+        items: state.items.map((i) =>
+          ids.has(i.id) ? { ...i, removed: null } : i,
+        ),
+      });
     }
     case "purgeItem":
-      return touch({ ...state, items: state.items.filter((i) => i.id !== action.id) });
+      return touch({
+        ...state,
+        items: state.items.filter((i) => i.id !== action.id),
+      });
     case "purgeMany": {
       const ids = new Set(action.ids);
-      return touch({ ...state, items: state.items.filter((i) => !ids.has(i.id)) });
+      return touch({
+        ...state,
+        items: state.items.filter((i) => !ids.has(i.id)),
+      });
     }
     case "purgeRemoved":
       return touch({ ...state, items: state.items.filter((i) => !i.removed) });
@@ -194,13 +267,22 @@ export function protocolReducer(state: InspectionProtocol, action: ProtocolActio
 /** Erstellt aus dem KI-Ergebnis ein neues Protokoll. */
 export function protocolFromVision(
   result: VisionResult,
-  options: { inspector?: string; hideReferenceDims?: boolean; thumbnail?: string } = {},
+  options: {
+    inspector?: string;
+    hideReferenceDims?: boolean;
+    thumbnail?: string;
+  } = {},
 ): InspectionProtocol {
   const p = newProtocol(options.inspector ?? "");
   const at = Date.now();
   p.header = { ...p.header, ...result.header };
   p.thumbnail = options.thumbnail;
-  p.analysis = { provider: result.provider, model: result.model, at, notes: result.remarks };
+  p.analysis = {
+    provider: result.provider,
+    model: result.model,
+    at,
+    notes: result.remarks,
+  };
   p.items = result.features.map((f) =>
     createItem({
       view: f.view,
@@ -213,7 +295,10 @@ export function protocolFromVision(
       confidence: f.confidence,
       note: f.note,
       source: result.provider === "demo" ? "demo" : "ai",
-      removed: options.hideReferenceDims && f.isReference ? { at, reason: "reference" } : null,
+      removed:
+        options.hideReferenceDims && f.isReference
+          ? { at, reason: "reference" }
+          : null,
     }),
   );
   return p;

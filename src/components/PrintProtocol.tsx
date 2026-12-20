@@ -7,7 +7,7 @@ import { Fragment } from "react";
 import { evaluateActual } from "@/lib/conformity";
 import { instrumentName } from "@/lib/instruments";
 import { shortenInstrumentName, shortenNote } from "@/lib/shorten";
-import { activeItems, deriveItem } from "@/lib/protocol";
+import { deriveItem, printableItems } from "@/lib/protocol";
 import { isUnrecognized } from "@/lib/tolerance/parse";
 import type { Instrument, InspectionProtocol } from "@/lib/types";
 
@@ -63,7 +63,7 @@ export function PrintProtocol({
   preview,
 }: Props) {
   const h = protocol.header;
-  const items = activeItems(protocol);
+  const items = printableItems(protocol);
   const landscape = options.orientation === "landscape";
   const compact = !!options.compact;
   const rowH = compact ? "h-[6mm]" : "h-[8mm]";
@@ -215,23 +215,6 @@ export function PrintProtocol({
               </tr>
             );
           })}
-          {/* zwei Leerzeilen für Nachträge */}
-          {(compact ? [0] : [0, 1]).map((k) => (
-            <tr key={`leer-${k}`} className="break-inside-avoid">
-              <td className={rowH} />
-              <td />
-              <td />
-              <td />
-              <td />
-              <td />
-              <td className="text-center">
-                <Box />
-              </td>
-              <td className="text-center">
-                <Box />
-              </td>
-            </tr>
-          ))}
         </tbody>
       </table>
 
