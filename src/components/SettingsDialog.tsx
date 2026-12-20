@@ -5,7 +5,13 @@ import { MEASURING_RULES } from "@/lib/measuringRules";
 import { instrumentName } from "@/lib/instruments";
 import type { AppSettings, ProviderChoice } from "@/lib/storage";
 import type { Instrument } from "@/lib/types";
-import { fetchModels, PROVIDER_LABELS, resolveProvider, SERVERLESS, type ServerStatus } from "@/lib/vision/client";
+import {
+  fetchModels,
+  PROVIDER_LABELS,
+  resolveProvider,
+  SERVERLESS,
+  type ServerStatus,
+} from "@/lib/vision/client";
 import { SUGGESTED_MODELS } from "@/lib/vision/gemini";
 import { Dialog } from "./Dialog";
 
@@ -22,9 +28,17 @@ interface Props {
 }
 
 const PROVIDERS: { value: ProviderChoice; label: string; hint: string }[] = [
-  { value: "auto", label: "Automatisch", hint: "Gemini, wenn ein Schlüssel vorhanden ist, sonst Demo" },
+  {
+    value: "auto",
+    label: "Automatisch",
+    hint: "Gemini, wenn ein Schlüssel vorhanden ist, sonst Demo",
+  },
   { value: "gemini", label: "Gemini", hint: "Immer KI-Auswertung" },
-  { value: "demo", label: "Demo", hint: "Beispieldaten, ohne KI und ohne Internet" },
+  {
+    value: "demo",
+    label: "Demo",
+    hint: "Beispieldaten, ohne KI und ohne Internet",
+  },
 ];
 
 export function SettingsDialog(props: Props) {
@@ -35,7 +49,8 @@ export function SettingsDialog(props: Props) {
   const [showKey, setShowKey] = useState(false);
   const [showRules, setShowRules] = useState(false);
 
-  const set = <K extends keyof AppSettings>(k: K, v: AppSettings[K]) => setS((x) => ({ ...x, [k]: v }));
+  const set = <K extends keyof AppSettings>(k: K, v: AppSettings[K]) =>
+    setS((x) => ({ ...x, [k]: v }));
   const effective = resolveProvider(s, status);
 
   const loadModels = async () => {
@@ -116,16 +131,36 @@ export function SettingsDialog(props: Props) {
                   type={showKey ? "text" : "password"}
                   autoComplete="off"
                   value={s.geminiApiKey}
-                  placeholder={status.configured ? "leer = Schlüssel des Servers" : "AIza…"}
+                  placeholder={
+                    status.configured ? "leer = Schlüssel des Servers" : "AIza…"
+                  }
                   onChange={(e) => set("geminiApiKey", e.target.value)}
                 />
-                <button type="button" className="btn shrink-0" onClick={() => setShowKey((v) => !v)}>
+                <button
+                  type="button"
+                  className="btn shrink-0"
+                  onClick={() => setShowKey((v) => !v)}
+                >
                   {showKey ? "Verbergen" : "Zeigen"}
                 </button>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                Wird nur in diesem Browser gespeichert; Bilder gehen dann direkt vom Gerät an Google. Schlüssel gibt es
-                im Google AI Studio.
+                Wird nur in diesem Browser gespeichert; Bilder gehen dann direkt
+                vom Gerät an Google.
+              </p>
+              <a
+                className="btn mt-1.5 w-full justify-center border-amber-400 bg-amber-50 text-amber-900 sm:w-auto"
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                🔑 API-Schlüssel kostenlos anfordern ↗
+              </a>
+              <p className="mt-1 text-xs text-slate-500">
+                Öffnet Google AI Studio: mit Google-Konto anmelden → „Create API
+                key“ → Schlüssel kopieren und hier einfügen. Für vertrauliche
+                Zeichnungen einen Schlüssel aus einem Projekt mit aktivierter
+                Abrechnung verwenden.
               </p>
             </div>
             <div>
@@ -141,7 +176,11 @@ export function SettingsDialog(props: Props) {
                   placeholder={status.model}
                   onChange={(e) => set("geminiModel", e.target.value)}
                 />
-                <button type="button" className="btn shrink-0" onClick={loadModels}>
+                <button
+                  type="button"
+                  className="btn shrink-0"
+                  onClick={loadModels}
+                >
                   Liste laden
                 </button>
               </div>
@@ -151,7 +190,8 @@ export function SettingsDialog(props: Props) {
                 ))}
               </datalist>
               <p className="mt-1 text-xs text-slate-500">
-                {modelMsg || "Leer = Standard. Bei dichten Zeichnungen liest „gemini-pro-latest“ genauer, braucht aber länger."}
+                {modelMsg ||
+                  "Leer = Standard. Bei dichten Zeichnungen liest „gemini-pro-latest“ genauer, braucht aber länger."}
               </p>
             </div>
             {(status.tokenRequired || s.accessToken) && (
@@ -159,15 +199,22 @@ export function SettingsDialog(props: Props) {
                 <label className="label" htmlFor="s-token">
                   Zugangscode des Servers
                 </label>
-                <input id="s-token" className="input" value={s.accessToken} onChange={(e) => set("accessToken", e.target.value)} />
+                <input
+                  id="s-token"
+                  className="input"
+                  value={s.accessToken}
+                  onChange={(e) => set("accessToken", e.target.value)}
+                />
               </div>
             )}
           </div>
           <p className="mt-3 rounded border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
-            <b>Datenschutz:</b> Zur Auswertung wird das Bild an Google (Gemini API) übertragen. Für vertrauliche
-            Kundenzeichnungen nur einen Schlüssel aus einem Google-Cloud-Projekt <b>mit aktivierter Abrechnung</b>{" "}
-            verwenden – in der kostenlosen Stufe darf Google Eingaben zur Produktverbesserung nutzen. Im Demo-Modus
-            verlässt nichts das Gerät.
+            <b>Datenschutz:</b> Zur Auswertung wird das Bild an Google (Gemini
+            API) übertragen. Für vertrauliche Kundenzeichnungen nur einen
+            Schlüssel aus einem Google-Cloud-Projekt{" "}
+            <b>mit aktivierter Abrechnung</b> verwenden – in der kostenlosen
+            Stufe darf Google Eingaben zur Produktverbesserung nutzen. Im
+            Demo-Modus verlässt nichts das Gerät.
           </p>
         </section>
 
@@ -178,7 +225,12 @@ export function SettingsDialog(props: Props) {
               <label className="label" htmlFor="s-inspector">
                 Prüfer (Vorbelegung)
               </label>
-              <input id="s-inspector" className="input" value={s.inspector} onChange={(e) => set("inspector", e.target.value)} />
+              <input
+                id="s-inspector"
+                className="input"
+                value={s.inspector}
+                onChange={(e) => set("inspector", e.target.value)}
+              />
             </div>
             <label className="flex items-center gap-2 self-end pb-2">
               <input
@@ -195,18 +247,32 @@ export function SettingsDialog(props: Props) {
         <section>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="font-bold">Eigene Messmittel</h3>
-            <button type="button" className="btn" onClick={props.onAddInstrument}>
+            <button
+              type="button"
+              className="btn"
+              onClick={props.onAddInstrument}
+            >
               ＋ Hinzufügen
             </button>
           </div>
           {props.customInstruments.length === 0 ? (
-            <p className="text-slate-500">Noch keine. Eigene Messmittel erscheinen in jeder Zeile im Dropdown.</p>
+            <p className="text-slate-500">
+              Noch keine. Eigene Messmittel erscheinen in jeder Zeile im
+              Dropdown.
+            </p>
           ) : (
             <ul className="divide-y divide-slate-200 rounded-lg border border-slate-300">
               {props.customInstruments.map((i) => (
-                <li key={i.id} className="flex items-center justify-between px-3 py-1.5">
+                <li
+                  key={i.id}
+                  className="flex items-center justify-between px-3 py-1.5"
+                >
                   {i.name}
-                  <button type="button" className="btn btn-danger min-h-8 px-2" onClick={() => props.onRemoveInstrument(i.id)}>
+                  <button
+                    type="button"
+                    className="btn btn-danger min-h-8 px-2"
+                    onClick={() => props.onRemoveInstrument(i.id)}
+                  >
                     Entfernen
                   </button>
                 </li>
@@ -216,19 +282,30 @@ export function SettingsDialog(props: Props) {
         </section>
 
         <section>
-          <button type="button" className="font-bold" onClick={() => setShowRules((v) => !v)}>
-            {showRules ? "▾" : "▸"} Regelwerk für die Messmittel-Vorauswahl ({MEASURING_RULES.length} Regeln)
+          <button
+            type="button"
+            className="font-bold"
+            onClick={() => setShowRules((v) => !v)}
+          >
+            {showRules ? "▾" : "▸"} Regelwerk für die Messmittel-Vorauswahl (
+            {MEASURING_RULES.length} Regeln)
           </button>
           {showRules && (
             <>
               <p className="mt-1 text-xs text-slate-500">
-                Die erste passende Regel gewinnt. Anpassen in <code>src/lib/measuringRules.ts</code>.
+                Die erste passende Regel gewinnt. Anpassen in{" "}
+                <code>src/lib/measuringRules.ts</code>.
               </p>
               <ol className="mt-2 list-decimal space-y-0.5 pl-6 text-xs">
                 {MEASURING_RULES.map((r) => (
                   <li key={r.id}>
                     {r.label}
-                    {r.instrumentId && <span className="text-slate-500"> ({instrumentName(r.instrumentId, props.instruments)})</span>}
+                    {r.instrumentId && (
+                      <span className="text-slate-500">
+                        {" "}
+                        ({instrumentName(r.instrumentId, props.instruments)})
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>

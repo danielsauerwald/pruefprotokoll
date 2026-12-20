@@ -264,6 +264,36 @@ export function ProtocolView({
             </div>
           )}
 
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-sky-300 bg-sky-50 px-3 py-2.5">
+          <span className="text-2xl" aria-hidden>
+            📷
+          </span>
+          <div className="min-w-0 flex-1 basis-48 text-sm text-sky-950">
+            <div className="font-bold">Protokoll ausgefüllt?</div>
+            <div className="text-sky-900">
+              Foto machen – die Istwerte werden gelesen und gleich bewertet.
+            </div>
+          </div>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 flex-1 sm:flex-none"
+              onClick={() => setScanOpen(true)}
+            >
+              Istwerte einlesen
+            </button>
+            {active.some((i) => i.actual.trim()) && (
+              <button
+                type="button"
+                className="btn min-h-11 flex-1 sm:flex-none"
+                onClick={() => setResultOpen(true)}
+              >
+                📊 Auswertung
+              </button>
+            )}
+          </div>
+        </div>
+
         <ProtocolHeaderForm
           header={header}
           thumbnail={protocol.thumbnail}
@@ -343,23 +373,6 @@ export function ProtocolView({
             )}
 
             <div className="ml-auto flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setScanOpen(true)}
-                title="Foto des ausgefüllten Protokolls: Istwerte automatisch lesen"
-              >
-                📷 Istwerte einlesen
-              </button>
-              {active.some((i) => i.actual.trim()) && (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setResultOpen(true)}
-                >
-                  📊 Auswertung
-                </button>
-              )}
               <button
                 type="button"
                 className="btn"
