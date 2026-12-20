@@ -1,6 +1,7 @@
 /** Protokoll anlegen, Zeilen ändern, löschen und wiederherstellen (reiner Reducer, testbar). */
 
 import { recommendInstrument } from "./measuringRules";
+import { sortItems } from "./sort";
 import type { VisionResult } from "./vision/types";
 import { inferType, isUnrecognized, resolveTolerance } from "./tolerance/parse";
 import type {
@@ -130,6 +131,8 @@ export type ProtocolAction =
   | { type: "purgeMany"; ids: string[] }
   | { type: "purgeRemoved" }
   | { type: "moveItem"; id: string; delta: -1 | 1 }
+  | { type: "sortItems" }
+  | { type: "setOrder"; ids: string[] }
   | { type: "setThumbnail"; thumbnail: string | undefined };
 
 function mapItem(
@@ -259,6 +262,15 @@ export function protocolReducer(
       [items[a], items[b]] = [items[b], items[a]];
       return touch({ ...state, items });
     }
+    case "sortItems":
+      return touch({ ...state, items: sortItems(state.items, state.header) });
+    case "setOrder": {
+      const pos = new Map(action.ids.map((id, i) => [id, i]));
+      const items = [...state.items].sort(
+        (a, b) => (pos.get(a.id) ?? 0) - (pos.get(b.id) ?? 0),
+      );
+      return touch({ ...state, items });
+    }
     case "setThumbnail":
       return touch({ ...state, thumbnail: action.thumbnail });
   }
@@ -301,5 +313,6 @@ export function protocolFromVision(
           : null,
     }),
   );
+  p.items = sortItems(p.items, p.header);
   return p;
 }

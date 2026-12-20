@@ -188,6 +188,17 @@ export function ProtocolView({
     }, 50);
   };
 
+  const autoSort = () => {
+    const before = protocol.items.map((i) => i.id);
+    dispatch({ type: "sortItems" });
+    onToast({
+      message:
+        "Sortiert: genaue Maße oben, Winkel, Oberfläche, Form/Lage unten",
+      actionLabel: "Rückgängig",
+      onAction: () => dispatch({ type: "setOrder", ids: before }),
+    });
+  };
+
   const hideGeneral = () => {
     dispatch({
       type: "removeMany",
@@ -312,6 +323,14 @@ export function ProtocolView({
             )}
 
             <div className="ml-auto flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn"
+                onClick={autoSort}
+                title="Genaue Maße (Messschieber, Bügelmessschraube, Lehrdorn, Lehrring) oben; Winkel, Oberfläche, Form und Lage unten"
+              >
+                ⇅ Sortieren
+              </button>
               <button type="button" className="btn" onClick={addItem}>
                 ＋ Maß hinzufügen
               </button>
