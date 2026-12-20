@@ -125,6 +125,14 @@ export function normalizeVisionResponse(
   const remarks = (Array.isArray(r.remarks) ? r.remarks : [])
     .map((x) => str(x, 200))
     .filter((x) => x && x !== NICHT_ERKANNT)
+    // Sicherheitsnetz: Hinweise zu Stempeln („Nagel …“) und leeren Kopffeldern sind kein Prüfhinweis
+    .filter(
+      (x) =>
+        !/nagel|stempel|vermerk/i.test(x) &&
+        !/(werkstoff|material).*(nicht ausgefüllt|leer|fehlt|nicht angegeben)/i.test(
+          x,
+        ),
+    )
     .slice(0, 5);
 
   return { header, features, remarks, provider, model };

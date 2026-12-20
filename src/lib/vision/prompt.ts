@@ -64,7 +64,7 @@ Felder je Merkmal:
 - confidence: high | medium | low – wie sicher die ganze Zeile gelesen wurde.
 - note: kurzer Hinweis nur wenn nötig (z. B. „teilweise verdeckt“), sonst "".
 
-remarks: höchstens drei kurze Hinweise zur Bildqualität oder zu unlesbaren Bereichen, sonst leer.`;
+remarks: höchstens drei kurze Hinweise, NUR wenn Maße, Toleranzen oder Kopfdaten wegen Bildqualität oder Unleserlichkeit nicht sicher gelesen werden konnten (z. B. „Maß bei Pos. 5 verdeckt“). Keine Hinweise zu Stempeln, Vermerken oder Feldern, die bereits übernommen wurden oder auf der Zeichnung fehlen (z. B. leeres Werkstofffeld). Sonst leer.`;
 
 export const USER_PROMPT =
   "Lies diese technische Zeichnung und erstelle die Daten für das Prüfprotokoll. Unleserliches als „Nicht erkannt“ – nichts erfinden.";

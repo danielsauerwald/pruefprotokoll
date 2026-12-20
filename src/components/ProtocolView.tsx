@@ -248,12 +248,21 @@ export function ProtocolView({
             unter <b>Einstellungen</b> eintragen.
           </div>
         )}
-        {!isDemo && !!protocol.analysis?.notes?.length && (
-          <div className="mb-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
-            <b>Hinweise der Auswertung:</b>{" "}
-            {protocol.analysis.notes.join(" · ")}
-          </div>
-        )}
+        {!isDemo &&
+          (!!protocol.analysis?.notes?.length ||
+            unrecognizedIds.length > 0) && (
+            <div className="mb-3 rounded-lg border border-orange-300 bg-orange-50 px-3 py-2 text-sm text-orange-900">
+              <b>Bitte prüfen:</b>{" "}
+              {[
+                unrecognizedIds.length > 0
+                  ? `${unrecognizedIds.length} Merkmal${unrecognizedIds.length > 1 ? "e" : ""} nicht erkannt (orange markiert)`
+                  : "",
+                ...(protocol.analysis?.notes ?? []),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
+          )}
 
         <ProtocolHeaderForm
           header={header}
