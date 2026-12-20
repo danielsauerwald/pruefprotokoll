@@ -393,7 +393,7 @@ export function ProtocolView({
               </button>
               <details className="relative">
                 <summary className="btn list-none">Export ▾</summary>
-                <div className="absolute right-0 z-30 mt-1 flex w-48 flex-col rounded-lg border border-slate-300 bg-white p-1 shadow-lg">
+                <div className="absolute left-0 z-30 sm:right-0 sm:left-auto mt-1 flex w-48 flex-col rounded-lg border border-slate-300 bg-white p-1 shadow-lg">
                   <button
                     type="button"
                     className="rounded px-3 py-2 text-left text-sm hover:bg-slate-100"
