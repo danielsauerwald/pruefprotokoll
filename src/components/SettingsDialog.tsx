@@ -208,6 +208,39 @@ export function SettingsDialog(props: Props) {
               </div>
             )}
           </div>
+          <div className="mt-3 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm">
+            <div className="font-semibold">App herunterladen / weitergeben</div>
+            <ul className="mt-1.5 space-y-1.5">
+              <li>
+                <span className="text-slate-600">
+                  Web-App (Handy und PC, installierbar):
+                </span>
+                <br />
+                <a
+                  className="break-all font-medium text-sky-700 underline"
+                  href="https://danielsauerwald.github.io/pruefprotokoll/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  https://danielsauerwald.github.io/pruefprotokoll/
+                </a>
+              </li>
+              <li>
+                <span className="text-slate-600">
+                  Windows-Programm (.exe) und Projektdateien:
+                </span>
+                <br />
+                <a
+                  className="break-all font-medium text-sky-700 underline"
+                  href="https://github.com/danielsauerwald/pruefprotokoll/releases"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  https://github.com/danielsauerwald/pruefprotokoll/releases
+                </a>
+              </li>
+            </ul>
+          </div>
           <p className="mt-3 rounded border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
             <b>Datenschutz:</b> Zur Auswertung wird das Bild an Google (Gemini
             API) übertragen. Für vertrauliche Kundenzeichnungen nur einen
