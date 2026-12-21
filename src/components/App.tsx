@@ -54,6 +54,8 @@ import { PromptDialog } from "./Dialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { ImageEditor } from "./ImageEditor";
 import { ProtocolView } from "./ProtocolView";
+import { ResultDialog } from "./ResultDialog";
+import { ScanDialog } from "./ScanDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { DownloadDialog } from "./DownloadDialog";
 import { Toast, type ToastData } from "./Toast";
@@ -98,6 +100,8 @@ export function App() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
   const sampleRef = useRef(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<InspectionProtocol[]>([]);
@@ -317,8 +321,35 @@ export function App() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              disabled={!canGo("protocol")}
+              onClick={() => {
+                setStep("protocol");
+                setScanOpen(true);
+              }}
+              title="Ausgefülltes Protokoll fotografieren: Istwerte einlesen und auswerten"
+              className={`ml-1 shrink-0 rounded-md border px-2 py-1.5 font-semibold ${
+                canGo("protocol")
+                  ? "border-sky-300 bg-sky-400/20 text-sky-100 hover:bg-sky-400/30"
+                  : "border-transparent text-slate-500"
+              }`}
+            >
+              📷<span className="hidden sm:inline"> Istwerte einlesen</span>
+            </button>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            {step === "protocol" &&
+              protocol.items.some((i) => !i.removed && i.actual.trim()) && (
+                <button
+                  type="button"
+                  className="rounded-md px-2 py-1.5 text-sm hover:bg-white/10"
+                  onClick={() => setResultOpen(true)}
+                  title="Auswertung der Istwerte"
+                >
+                  📊<span className="hidden md:inline"> Auswertung</span>
+                </button>
+              )}
             <button
               type="button"
               className="rounded-md px-2 py-1.5 text-sm text-amber-300 hover:bg-white/10"
@@ -411,12 +442,30 @@ export function App() {
             drawingUrl={drawingUrl}
             onAddInstrument={setAddInstrumentFor}
             onToast={showToast}
-            onReadActuals={(image, rows, signal) =>
-              readActuals(image, rows, settings, status, signal)
-            }
           />
         )}
       </main>
+
+      {step === "protocol" && scanOpen && (
+        <ScanDialog
+          protocol={protocol}
+          dispatch={dispatch}
+          readActuals={(image, rows, signal) =>
+            readActuals(image, rows, settings, status, signal)
+          }
+          onClose={() => setScanOpen(false)}
+          onApplied={() => {
+            setScanOpen(false);
+            setResultOpen(true);
+          }}
+        />
+      )}
+      {step === "protocol" && resultOpen && (
+        <ResultDialog
+          protocol={protocol}
+          onClose={() => setResultOpen(false)}
+        />
+      )}
 
       {downloadOpen && (
         <DownloadDialog

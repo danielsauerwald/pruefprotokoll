@@ -17,9 +17,6 @@ import type {
 import { DeletedPanel } from "./DeletedPanel";
 import { Dialog } from "./Dialog";
 import { PrintPreview } from "./PrintPreview";
-import { ResultDialog } from "./ResultDialog";
-import { ScanDialog } from "./ScanDialog";
-import type { ActualRowQuery, ActualsResult } from "@/lib/vision/actuals";
 import { ItemRow, type ItemRowHandlers } from "./ItemRow";
 import { PrintProtocol, type PrintOptions } from "./PrintProtocol";
 import { ProtocolHeaderForm } from "./ProtocolHeaderForm";
@@ -32,11 +29,6 @@ interface Props {
   drawingUrl?: string;
   onAddInstrument: (itemId: string) => void;
   onToast: (t: Omit<ToastData, "id">) => void;
-  onReadActuals: (
-    image: Blob,
-    rows: ActualRowQuery[],
-    signal: AbortSignal,
-  ) => Promise<ActualsResult>;
 }
 
 /** Schritt 4: Prüfprotokoll bearbeiten, löschen/wiederherstellen, drucken, exportieren. */
@@ -47,13 +39,10 @@ export function ProtocolView({
   drawingUrl,
   onAddInstrument,
   onToast,
-  onReadActuals,
 }: Props) {
   const [tab, setTab] = useState<"items" | "deleted">("items");
   const [onlyUnrecognized, setOnlyUnrecognized] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
-  const [scanOpen, setScanOpen] = useState(false);
-  const [resultOpen, setResultOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [imageOpen, setImageOpen] = useState(false);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
@@ -264,36 +253,6 @@ export function ProtocolView({
             </div>
           )}
 
-        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-sky-300 bg-sky-50 px-3 py-2.5">
-          <span className="text-2xl" aria-hidden>
-            📷
-          </span>
-          <div className="min-w-0 flex-1 basis-48 text-sm text-sky-950">
-            <div className="font-bold">Protokoll ausgefüllt?</div>
-            <div className="text-sky-900">
-              Foto machen – die Istwerte werden gelesen und gleich bewertet.
-            </div>
-          </div>
-          <div className="flex w-full gap-2 sm:w-auto">
-            <button
-              type="button"
-              className="btn btn-primary min-h-11 flex-1 sm:flex-none"
-              onClick={() => setScanOpen(true)}
-            >
-              Istwerte einlesen
-            </button>
-            {active.some((i) => i.actual.trim()) && (
-              <button
-                type="button"
-                className="btn min-h-11 flex-1 sm:flex-none"
-                onClick={() => setResultOpen(true)}
-              >
-                📊 Auswertung
-              </button>
-            )}
-          </div>
-        </div>
-
         <ProtocolHeaderForm
           header={header}
           thumbnail={protocol.thumbnail}
@@ -486,25 +445,6 @@ export function ProtocolView({
           </div>
         )}
       </div>
-
-      {scanOpen && (
-        <ScanDialog
-          protocol={protocol}
-          dispatch={dispatch}
-          readActuals={onReadActuals}
-          onClose={() => setScanOpen(false)}
-          onApplied={() => {
-            setScanOpen(false);
-            setResultOpen(true);
-          }}
-        />
-      )}
-      {resultOpen && (
-        <ResultDialog
-          protocol={protocol}
-          onClose={() => setResultOpen(false)}
-        />
-      )}
 
       <PrintProtocol
         protocol={protocol}
