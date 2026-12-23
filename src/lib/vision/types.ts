@@ -45,6 +45,8 @@ export class VisionError extends Error {
   constructor(
     message: string,
     public status = 500,
+    /** Verbindung fehlgeschlagen (keine HTTP-Antwort) – ein neuer Versuch mit kleinerem Bild kann helfen. */
+    public network = false,
   ) {
     super(message);
     this.name = "VisionError";

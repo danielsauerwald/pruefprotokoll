@@ -106,8 +106,9 @@ export async function geminiCall(
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
     throw new VisionError(
-      "Gemini nicht erreichbar – Internetverbindung prüfen.",
+      `Gemini nicht erreichbar (${(e as Error).message || "Netzwerkfehler"}). Bitte Internetverbindung prüfen. Auch VPN, Werbeblocker, „Privates DNS“ oder ein Firmen-WLAN können generativelanguage.googleapis.com blockieren – dann mit mobilen Daten oder einem anderen WLAN versuchen.`,
       502,
+      true,
     );
   }
   if (!res.ok) throw await errorFromResponse(res, model);

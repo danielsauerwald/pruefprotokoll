@@ -14,10 +14,12 @@ import { useUpdateCheck } from "@/hooks/useUpdateCheck";
 import { UpdatePrompt } from "./UpdatePrompt";
 import {
   canvasToBlob,
+  scaleCanvas,
   loadImageFile,
   loadImageUrl,
   thumbnailDataUrl,
 } from "@/lib/image/load";
+import { VisionError } from "@/lib/vision/types";
 import { customInstrumentId, STANDARD_INSTRUMENTS } from "@/lib/instruments";
 import {
   createItem,
@@ -194,7 +196,19 @@ export function App() {
     setStep("analyze");
     try {
       const blob = await canvasToBlob(canvas, "image/jpeg", 0.92);
-      const result = await analyzeDrawing(blob, settings, status, ctrl.signal);
+      let result;
+      try {
+        result = await analyzeDrawing(blob, settings, status, ctrl.signal);
+      } catch (e) {
+        // Schwache Verbindung: Upload ist oft zu groß → einmal mit kleinerem Bild wiederholen
+        if (!(e instanceof VisionError && e.network)) throw e;
+        const small = await canvasToBlob(
+          scaleCanvas(canvas, 1800),
+          "image/jpeg",
+          0.8,
+        );
+        result = await analyzeDrawing(small, settings, status, ctrl.signal);
+      }
       const p = protocolFromVision(result, {
         inspector: settings.inspector,
         hideReferenceDims: settings.hideReferenceDims,
@@ -283,7 +297,7 @@ export function App() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-40 bg-ink text-white shadow-md print:hidden">
+      <header className="sticky top-0 z-40 bg-ink pt-[env(safe-area-inset-top)] text-white shadow-md print:hidden">
         <div className="mx-auto flex h-[52px] max-w-7xl items-center gap-2 px-3">
           <div className="flex items-center gap-2 font-bold tracking-tight">
             {/* eslint-disable-next-line @next/next/no-img-element */}
