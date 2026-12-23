@@ -25,6 +25,11 @@ interface Props {
   customInstruments: Instrument[];
   onAddInstrument: () => void;
   onRemoveInstrument: (id: string) => void;
+  update: {
+    hasUpdate: boolean;
+    checkNow: () => Promise<"new" | "current" | "offline" | "unavailable">;
+    apply: () => void;
+  };
 }
 
 const PROVIDERS: { value: ProviderChoice; label: string; hint: string }[] = [
@@ -48,6 +53,22 @@ export function SettingsDialog(props: Props) {
   const [modelMsg, setModelMsg] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const [updMsg, setUpdMsg] = useState("");
+  const [updBusy, setUpdBusy] = useState(false);
+  const [updFound, setUpdFound] = useState(props.update.hasUpdate);
+  const checkUpdate = async () => {
+    setUpdBusy(true);
+    setUpdMsg("");
+    const r = await props.update.checkNow();
+    setUpdBusy(false);
+    if (r === "new") {
+      setUpdFound(true);
+      setUpdMsg("Neue Version gefunden.");
+    } else if (r === "current") setUpdMsg("Die App ist aktuell.");
+    else if (r === "offline")
+      setUpdMsg("Keine Verbindung – bitte Internet prüfen.");
+    else setUpdMsg("Nur in der installierten/online geöffneten App prüfbar.");
+  };
 
   const set = <K extends keyof AppSettings>(k: K, v: AppSettings[K]) =>
     setS((x) => ({ ...x, [k]: v }));
@@ -208,6 +229,44 @@ export function SettingsDialog(props: Props) {
               </div>
             )}
           </div>
+          <div className="mt-3 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm">
+            <div className="font-semibold">App-Version</div>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Protokolle und Einstellungen bleiben beim Aktualisieren erhalten.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {updFound ? (
+                <button
+                  type="button"
+                  className="btn btn-signal"
+                  onClick={props.update.apply}
+                >
+                  🔄 Jetzt aktualisieren
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={updBusy}
+                  onClick={checkUpdate}
+                >
+                  {updBusy ? "Prüfe …" : "Nach Update suchen"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={props.update.apply}
+                title="Zwischenspeicher leeren und neu laden"
+              >
+                Neu laden erzwingen
+              </button>
+              {updMsg && (
+                <span className="text-xs text-slate-700">{updMsg}</span>
+              )}
+            </div>
+          </div>
+
           <div className="mt-3 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm">
             <div className="font-semibold">App herunterladen / weitergeben</div>
             <ul className="mt-1.5 space-y-1.5">

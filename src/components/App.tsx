@@ -110,7 +110,8 @@ export function App() {
   const [addInstrumentFor, setAddInstrumentFor] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const { install } = usePwa();
-  const { updateAvailable, applyUpdate, dismissUpdate } = useUpdateCheck();
+  const { updateAvailable, hasUpdate, checkNow, applyUpdate, dismissUpdate } =
+    useUpdateCheck();
 
   const instruments = useMemo(
     () => [...STANDARD_INSTRUMENTS, ...custom],
@@ -353,6 +354,16 @@ export function App() {
             </button>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            {hasUpdate && !updateAvailable && (
+              <button
+                type="button"
+                className="rounded-md bg-amber-400 px-2 py-1.5 text-sm font-bold text-slate-900"
+                onClick={applyUpdate}
+                title="Neue Version verfügbar – jetzt aktualisieren"
+              >
+                🔄<span className="hidden sm:inline"> Update</span>
+              </button>
+            )}
             {step === "protocol" &&
               protocol.items.some((i) => !i.removed && i.actual.trim()) && (
                 <button
@@ -491,6 +502,7 @@ export function App() {
       {settingsOpen && (
         <SettingsDialog
           open
+          update={{ hasUpdate, checkNow, apply: applyUpdate }}
           onClose={() => setSettingsOpen(false)}
           settings={settings}
           status={status}
